@@ -1,0 +1,2247 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Parlour Pro — Multi-Room Cloud Salon & Staff System</title>
+<style>
+  :root {
+    --bg: #0b0d14;
+    --card: #151826;
+    --card-alt: #1e2336;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --primary: #ec4899;
+    --primary-2: #8b5cf6;
+    --grad: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --border: #2a3048;
+    --input-bg: #0f121e;
+    --shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+  }
+  body.light {
+    --bg: #fdf2f8;
+    --card: #ffffff;
+    --card-alt: #fce7f3;
+    --text: #1e1b4b;
+    --muted: #64748b;
+    --primary: #db2777;
+    --primary-2: #7c3aed;
+    --grad: linear-gradient(135deg, #db2777 0%, #7c3aed 100%);
+    --success: #059669;
+    --warning: #d97706;
+    --danger: #dc2626;
+    --border: #fbcfe8;
+    --input-bg: #fff6fa;
+    --shadow: 0 8px 22px rgba(219, 39, 119, 0.12);
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 90px; transition: background 0.2s, color 0.2s; }
+
+  /* TOPBAR & SLIDE MENU */
+  .topbar {
+    position: sticky; top: 0; z-index: 60; background: var(--card); border-bottom: 1px solid var(--border);
+    padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    backdrop-filter: blur(12px);
+  }
+  .brand-wrap { display: flex; align-items: center; gap: 10px; }
+  .menu-trigger {
+    background: var(--grad); border: none; color: #fff; width: 38px; height: 38px;
+    border-radius: 11px; font-size: 18px; font-weight: 900; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(236,72,153,0.3);
+  }
+  .brand-title { font-weight: 900; font-size: 17px; background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .badge { font-size: 10px; background: var(--card-alt); border: 1px solid var(--border); color: var(--primary); padding: 3px 8px; border-radius: 99px; font-weight: 800; }
+
+  .drawer-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 90; display: none; backdrop-filter: blur(3px);
+  }
+  .drawer-backdrop.show { display: block; }
+  .drawer {
+    position: fixed; top: 0; left: -290px; width: 275px; height: 100vh; background: var(--card);
+    border-right: 1px solid var(--border); z-index: 100; padding: 18px 14px;
+    transition: left 0.25s cubic-bezier(0.22, 1, 0.36, 1); display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .drawer.open { left: 0; }
+  .drawer-item {
+    width: 100%; text-align: left; background: transparent; border: 1px solid transparent;
+    color: var(--text); padding: 12px 14px; border-radius: 13px; font-size: 14px; font-weight: 800;
+    cursor: pointer; display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;
+  }
+  .drawer-item:hover, .drawer-item.active {
+    background: var(--card-alt); border-color: var(--primary); color: var(--primary);
+  }
+
+  .container { max-width: 980px; margin: 0 auto; padding: 16px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 18px; margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+  .card-title { font-size: 16px; font-weight: 800; margin: 0 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  @media (max-width: 640px) { .grid-3 { grid-template-columns: 1fr 1fr; } .grid-2 { grid-template-columns: 1fr; } }
+
+  .stat-box { background: var(--card-alt); border: 1px solid var(--border); border-radius: 16px; padding: 14px; }
+  .stat-label { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+  .stat-val { font-size: 22px; font-weight: 900; margin-top: 4px; }
+
+  label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+  input, select, textarea {
+    width: 100%; padding: 11px 13px; border-radius: 12px; border: 1px solid var(--border);
+    background: var(--input-bg); color: var(--text); font-size: 14px; outline: none; margin-bottom: 12px;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.15); }
+
+  .btn {
+    width: 100%; padding: 12px 16px; border: none; border-radius: 12px; font-size: 14px; font-weight: 800;
+    cursor: pointer; transition: transform 0.12s; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: var(--grad); color: #fff; box-shadow: 0 6px 18px rgba(236, 72, 153, 0.28); }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-warning { background: var(--warning); color: #000; }
+  .btn-ghost { background: var(--card-alt); color: var(--text); border: 1px solid var(--border); }
+  .btn-sm { padding: 7px 11px; font-size: 12px; width: auto; border-radius: 9px; }
+
+  /* GIRL SIDE-BY-SIDE MODERN BOXES */
+  .services-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px;
+  }
+  @media (max-width: 480px) { .services-grid { grid-template-columns: 1fr 1fr; gap: 10px; } }
+  .service-tile {
+    background: var(--card-alt); border: 2px solid var(--border); border-radius: 18px; padding: 14px 10px;
+    text-align: center; cursor: pointer; position: relative; transition: all 0.16s ease;
+    display: flex; flex-direction: column; justify-content: space-between; min-height: 128px; user-select: none;
+  }
+  .service-tile.selected {
+    border-color: var(--primary);
+    background: linear-gradient(145deg, rgba(236, 72, 153, 0.2), rgba(139, 92, 246, 0.2));
+    box-shadow: 0 8px 20px rgba(236, 72, 153, 0.25);
+  }
+  .tile-check {
+    position: absolute; top: 8px; right: 8px; width: 22px; height: 22px; border-radius: 50%;
+    background: var(--card); border: 1px solid var(--border); font-size: 12px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .service-tile.selected .tile-check { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .tile-emoji { font-size: 32px; margin: 2px 0 6px; line-height: 1; }
+  .tile-name { font-size: 13px; font-weight: 800; line-height: 1.25; margin-bottom: 5px; }
+  .tile-price {
+    margin-top: 4px; display: inline-block; padding: 3px 10px; border-radius: 99px;
+    font-size: 12px; font-weight: 800; background: rgba(236, 72, 153, 0.16); color: var(--primary);
+  }
+
+  /* ASSIGNED CLIENT & LEAVE NOTICE BANNERS */
+  .assigned-banner {
+    background: linear-gradient(135deg, rgba(236,72,153,0.16), rgba(139,92,246,0.16));
+    border: 2px solid var(--primary); border-radius: 16px; padding: 14px; margin-bottom: 12px;
+  }
+  .leave-notice-card {
+    background: rgba(245, 158, 11, 0.12);
+    border: 1.5px solid var(--warning);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+  }
+
+  .pill { padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 800; }
+  .pill-pending { background: rgba(245, 158, 11, 0.2); color: var(--warning); }
+  .pill-approved { background: rgba(16, 185, 129, 0.2); color: var(--success); }
+  .pill-rejected { background: rgba(239, 68, 68, 0.2); color: var(--danger); }
+
+  .list-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 12px 0; border-bottom: 1px solid var(--border); flex-wrap: wrap;
+  }
+  .list-row:last-child { border-bottom: none; }
+
+  /* SWITCH TOGGLE */
+  .switch { position: relative; display: inline-block; width: 46px; height: 24px; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute; cursor: pointer; inset: 0; background-color: var(--danger);
+    transition: .3s; border-radius: 24px;
+  }
+  .slider:before {
+    position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px;
+    background-color: white; transition: .3s; border-radius: 50%;
+  }
+  input:checked + .slider { background-color: var(--success); }
+  input:checked + .slider:before { transform: translateX(22px); }
+
+  /* MODALS */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 130;
+    display: none; align-items: center; justify-content: center; padding: 16px; backdrop-filter: blur(4px);
+  }
+  .modal-backdrop.show { display: flex; }
+  .modal {
+    background: var(--card); border: 2px solid var(--primary); border-radius: 20px;
+    max-width: 440px; width: 100%; padding: 20px; animation: popIn 0.2s ease-out; box-shadow: var(--shadow);
+    max-height: 90vh; overflow-y: auto;
+  }
+  @keyframes popIn { from { transform: scale(0.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  /* RECEIPT PRINT STYLING (58MM THERMAL & A4 READY) */
+  .receipt-box {
+    background: #fff; color: #000; padding: 16px; border-radius: 10px; font-family: 'Courier New', monospace;
+    font-size: 13px; border: 1px dashed #333;
+  }
+  .receipt-center { text-align: center; }
+  .receipt-line { border-top: 1px dashed #000; margin: 8px 0; }
+  .receipt-row { display: flex; justify-content: space-between; margin: 4px 0; }
+
+  @media print {
+    body * { visibility: hidden !important; }
+    #receiptPrintArea, #receiptPrintArea * { visibility: visible !important; }
+    #receiptPrintArea {
+      position: fixed; left: 0; top: 0; width: 58mm; padding: 4px; margin: 0;
+      box-shadow: none; border: none; background: #fff !important; color: #000 !important;
+    }
+  }
+
+  .sync-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; background: var(--warning); }
+  .sync-dot.live { background: var(--success); box-shadow: 0 0 8px var(--success); }
+  .hidden { display: none !important; }
+  .muted { color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body oncontextmenu="return false;">
+
+<!-- SLIDE-OUT MENU DRAWER -->
+<div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer()"></div>
+<aside class="drawer" id="navDrawer">
+  <div>
+    <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid var(--border);margin-bottom:14px;">
+      <div>
+        <div style="font-weight:900;font-size:16px;color:var(--primary);" id="drawerBrandName">Glamour Parlour</div>
+        <div class="muted" id="drawerUserRole">Menu</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="closeDrawer()">✕</button>
+    </div>
+    <div id="drawerMenuLinks"></div>
+  </div>
+  <div style="border-top:1px solid var(--border);padding-top:12px;">
+    <button class="drawer-item" onclick="enableBackgroundAlerts(); closeDrawer();">🔔 Phone Background Alerts चालू करा</button>
+    <button class="drawer-item" onclick="toggleTheme(); closeDrawer();">🌓 Theme बदला (Dark/Light)</button>
+    <button class="drawer-item" style="color:var(--danger);" onclick="logout(); closeDrawer();">🚪 Logout बाहेर पडा</button>
+  </div>
+</aside>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="brand-wrap">
+    <button class="menu-trigger hidden" id="menuBtn" onclick="openDrawer()" title="Menu उघडा">☰</button>
+    <div>
+      <div class="brand-title" id="headerAppName">Glamour Beauty Parlour</div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span class="badge" id="roleBadge">LOGIN</span>
+        <span class="muted" style="font-size:11px;display:flex;align-items:center;gap:4px;">
+          <span class="sync-dot" id="syncDot"></span>
+          <span id="syncText">Local</span>
+        </span>
+      </div>
+    </div>
+  </div>
+  <div style="display:flex;gap:6px;">
+    <button class="btn btn-ghost btn-sm hidden" id="notifPermBtn" onclick="enableBackgroundAlerts()" title="Phone Notification चालू करा">🔔</button>
+    <button class="btn btn-ghost btn-sm" onclick="toggleTheme()" id="themeBtn">☀️</button>
+    <button class="btn btn-ghost btn-sm hidden" id="topRefreshBtn" onclick="manualRefresh()">🔄</button>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- CLEAN DIRECT LOGIN SCREEN -->
+  <div id="loginScreen" class="card" style="max-width:400px;margin:44px auto;">
+    <div style="text-align:center;margin-bottom:18px;">
+      <div style="font-size:46px;margin-bottom:6px;">✨💇‍♀️💄</div>
+      <h2 style="margin:0 0 4px;font-size:22px;" id="loginBrandHeading">Glamour Beauty Parlour</h2>
+      <p class="muted" style="margin:0;">तुमचा Login ID आणि Password टाका</p>
+    </div>
+
+    <label>User ID</label>
+    <input type="text" id="loginId" placeholder="User ID टाका" autocomplete="off" onkeydown="if(event.key==='Enter') handleLogin()">
+
+    <label>Password</label>
+    <input type="password" id="loginPass" placeholder="••••••" onkeydown="if(event.key==='Enter') handleLogin()">
+
+    <button class="btn btn-primary" onclick="handleLogin()">🚀 लॉगिन करा (Login)</button>
+  </div>
+
+  <!-- ================= ADMIN PANEL (ONLY ADMIN HAS SERVER CONFIG & ROOM CONTROL) ================= -->
+  <div id="adminPanel" class="hidden">
+
+    <!-- ADMIN SECTION 1: DASHBOARD & MULTI-BOSS ROOMS -->
+    <div id="adminSec-dashboard">
+      <div class="grid-3" style="margin-bottom:14px;">
+        <div class="stat-box">
+          <div class="stat-label">👑 एकूण Boss Rooms</div>
+          <div class="stat-val" id="adminBossCount">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">👧 एकूण Girls IDs</div>
+          <div class="stat-val" id="adminGirlCount">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">☁️ Server Status</div>
+          <div class="stat-val" style="font-size:16px;" id="adminServerStatus">Local Only</div>
+        </div>
+      </div>
+
+      <!-- CREATE BOSS (SEPARATE SERVER ROOM) OR GIRL ID -->
+      <div class="card">
+        <div class="card-title">➕ नवीन Boss Room किंवा Girl ID तयार करा</div>
+        <div class="grid-2">
+          <div>
+            <label>ID प्रकार (Account Type)</label>
+            <select id="newAccRole" onchange="toggleNewAccFields()">
+              <option value="boss">👑 Boss ID (स्वतंत्र Room + स्वतंत्र हिशोब)</option>
+              <option value="girl">👧 Girl ID (Staff)</option>
+            </select>
+          </div>
+          <div>
+            <label>नाव (Full Name)</label>
+            <input type="text" id="newAccName" placeholder="उदा. प्रिया पाटील">
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label>Login ID (Username)</label>
+            <input type="text" id="newAccId" placeholder="उदा. boss1 किंवा priya1">
+          </div>
+          <div>
+            <label>Password</label>
+            <input type="text" id="newAccPass" placeholder="उदा. 1234">
+          </div>
+        </div>
+
+        <div id="newAccBossExtras" class="grid-2">
+          <div>
+            <label>पार्लरचे नाव (Parlour Brand Name)</label>
+            <input type="text" id="newAccParlourName" placeholder="उदा. रूपाली ब्युटी पार्लर">
+          </div>
+          <div>
+            <label>स्वतंत्र Server Room ID (हिशोब वेगळा राहण्यासाठी)</label>
+            <input type="text" id="newAccRoomId" placeholder="उदा. room_boss1 (रिकामे ठेवल्यास ऑटो तयार होईल)">
+          </div>
+        </div>
+
+        <div id="newAccGirlExtras" class="grid-3 hidden">
+          <div>
+            <label>कोणत्या Boss Room ला लिंक? (Boss)</label>
+            <select id="newAccBossLink"></select>
+          </div>
+          <div>
+            <label>मासिक पगार (Salary ₹)</label>
+            <input type="number" id="newAccSalary" value="12000" placeholder="12000">
+          </div>
+          <div>
+            <label>एकूण कामावर कमिशन (%)</label>
+            <input type="number" id="newAccCommRate" value="10" placeholder="10">
+          </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="createAccount()">✅ ID तयार करा</button>
+      </div>
+
+      <!-- BOSS ON/OFF, SEPARATE ROOMS & PASSWORD MANAGEMENT -->
+      <div class="card">
+        <div class="card-title">🛡️ सर्व IDs नियंत्रण (ON/OFF स्विच, Room व Password बदला)</div>
+        <p class="muted" style="margin-top:-8px;">प्रत्येक ID फक्त एकाच सक्रिय पासवर्डने उघडेल. Admin चा पासवर्ड बदलल्यावर जुना पासवर्ड कायमचा बंद होतो.</p>
+        <div id="adminUsersList"></div>
+      </div>
+    </div>
+
+    <!-- ADMIN SECTION 2: SERVER & DATABASE URL PAGE (VISIBLE ONLY TO ADMIN) -->
+    <div id="adminSec-server" class="hidden">
+      <div class="card" style="border: 2px solid var(--primary);">
+        <div class="card-title">☁️ Permanent Server & Multi-Phone Link (फक्त Admin साठी)</div>
+        <p class="muted" style="margin-top:-6px;">
+          एकदा Server URL टाकून <strong>Save & Generate Share Link</strong> दाबल्यावर हा Server कायमचा सेव्ह राहील. खाली तयार झालेली <strong>Multi-Phone App Link</strong> कोणत्याही फोनवर पाठवा—त्या फोनवर ऑटोमॅटिक तुमचा Server जोडलेला राहील, पुन्हा URL टाकायची गरज नाही!
+        </p>
+
+        <label>Firebase Realtime Database URL</label>
+        <input type="url" id="adminFbUrlInput" placeholder="https://your-project-default-rtdb.firebaseio.com">
+
+        <label>Master App Prefix (Database Folder Name)</label>
+        <input type="text" id="adminFbPrefixInput" placeholder="parlour_network" value="parlour_network">
+
+        <div class="grid-2" style="margin-bottom:14px;">
+          <button class="btn btn-primary" onclick="saveAdminServerConfig()">💾 Server कायमचा जोडा & Sync करा</button>
+          <button class="btn btn-danger" onclick="disconnectAdminServer()">🔌 Server बंद करा (Local Mode)</button>
+        </div>
+
+        <!-- AUTO-CONFIGURED SHARE LINK FOR ALL BOSS & GIRL PHONES -->
+        <div id="shareLinkBox" class="hidden" style="padding:14px;border-radius:14px;background:var(--card-alt);border:1.5px solid var(--success);margin-bottom:14px;">
+          <div style="font-weight:900;font-size:14px;color:var(--success);margin-bottom:6px;">📲 सर्व फोनवर पाठवण्यासाठी Ready App Link (Auto-Connected):</div>
+          <p class="muted" style="margin:0 0 8px;">ही लिंक WhatsApp वर Boss आणि Girls ला पाठवा. त्यांच्या फोनवर ही लिंक उघडताच डायरेक्ट तुमचा Server कनेक्ट होईल!</p>
+          <input type="text" id="generatedShareLinkInput" readonly style="font-size:12px;margin-bottom:8px;" onclick="this.select()">
+          <div class="grid-2">
+            <button class="btn btn-success btn-sm" style="width:100%;" onclick="copyShareAppLink()">📋 Copy App Link</button>
+            <button class="btn btn-primary btn-sm" style="width:100%;" onclick="shareAppLinkWhatsApp()">📲 WhatsApp वर लिंक पाठवा</button>
+          </div>
+        </div>
+
+        <div style="padding:12px;border-radius:12px;background:var(--card-alt);font-size:12px;">
+          <strong>🗄️ Database Room Architecture (Isolates Every Boss):</strong>
+          <div class="muted" style="margin-top:4px;">
+            • Master Users & Passwords: <code>/<span id="previewPrefix1">parlour_network</span>/master_directory.json</code><br>
+            • प्रत्येक Boss ची स्वतंत्र Room: <code>/<span id="previewPrefix2">parlour_network</span>/rooms/&lt;roomId&gt;.json</code>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ================= BOSS PANEL (NO SERVER CONFIG ACCESS) ================= -->
+  <div id="bossPanel" class="hidden">
+
+    <!-- BOSS 1ST PAGE (HOME): WALK-IN CUSTOMER ASSIGN + PENDING APPROVALS -->
+    <div id="bossSec-home">
+      <div class="card" style="border: 2px solid var(--primary);">
+        <div class="card-title">
+          <span>👩 नवीन कस्टमर आले? (Girl ला काम द्या)</span>
+          <span class="pill pill-approved" id="bossRoomBadge">Room</span>
+        </div>
+        <div class="grid-3">
+          <div>
+            <label>कस्टमरचे नाव (Client Name)</label>
+            <input type="text" id="walkinCustName" placeholder="उदा. अंजली पाटील">
+          </div>
+          <div>
+            <label>WhatsApp नंबर (Mobile No.)</label>
+            <input type="tel" id="walkinCustPhone" placeholder="उदा. 9876543210">
+          </div>
+          <div>
+            <label>कोणत्या Girl ला द्यायचे? (Assign Girl)</label>
+            <select id="walkinGirlSelect"></select>
+          </div>
+        </div>
+        <div>
+          <label>कस्टमरला कोणते काम करायचे आहे? (Optional Note)</label>
+          <input type="text" id="walkinServiceNote" placeholder="उदा. Gold Facial + Eyebrows">
+        </div>
+        <button class="btn btn-primary" onclick="assignClientToGirl()">📲 Girl ला Client पाठवा (Send Phone Notification)</button>
+      </div>
+
+      <!-- LIVE ASSIGNED CLIENTS TRACKER -->
+      <div class="card">
+        <div class="card-title">📋 सध्या पार्लरमध्ये सुरू असलेले कस्टमर (Assigned Clients)</div>
+        <div id="bossActiveAssignmentsList"></div>
+      </div>
+
+      <!-- PENDING APPROVALS RIGHT ON HOME -->
+      <div class="card">
+        <div class="card-title">
+          <span>🔔 मुलींनी पूर्ण केलेली कामे (Approve करा व Print काढा)</span>
+          <span class="pill pill-pending" id="pendingBadgeHome">0 Pending</span>
+        </div>
+        <div id="bossPendingList"></div>
+      </div>
+    </div>
+
+    <!-- BOSS SECTION 2: PAYROLL, TOTAL TURNOVER COMMISSION % & LEAVE MESSAGE -->
+    <div id="bossSec-payroll" class="hidden">
+      <div class="card">
+        <div class="card-title">
+          <span>💰 मुलींचा मासिक पगार + एकूण कामावर कमिशन %</span>
+          <input type="month" id="payrollMonth" style="width:auto;margin:0;padding:6px 10px;font-size:12px;" onchange="renderBossPayroll()">
+        </div>
+        <p class="muted" style="margin-top:-8px;">फक्त तुमच्या Room मधील मुलींचा स्वतंत्र हिशोब येथे दिसेल.</p>
+        <div id="bossPayrollList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">⚙️ पगार, कमिशन % आणि सुट्टीचा मेसेज Girl ला पाठवा</div>
+        <label>मुलगी निवडा (Select Girl)</label>
+        <select id="payGirlSelect" onchange="loadGirlPaySettings()"></select>
+
+        <div class="grid-3">
+          <div>
+            <label>मासिक पगार (Fixed Salary ₹)</label>
+            <input type="number" id="payMonthlySalary" placeholder="12000">
+          </div>
+          <div>
+            <label>एकूण कामावर कमिशन (%)</label>
+            <input type="number" id="payGirlCommPercent" placeholder="10">
+          </div>
+          <div>
+            <label>उचल / अ‍ॅडव्हान्स (Advance ₹)</label>
+            <input type="number" id="payAdvance" placeholder="0">
+          </div>
+        </div>
+        <button class="btn btn-success" onclick="saveGirlPaySettings()" style="margin-bottom:16px;">💾 पगार, कमिशन % व उचल सेव्ह करा</button>
+
+        <div style="border-top:1px dashed var(--border);padding-top:14px;">
+          <div style="font-weight:800;font-size:14px;margin-bottom:8px;color:var(--warning);">📅 सुट्टी नोंदवा व Girl च्या ID वर कायमचा मेसेज पाठवा</div>
+          <div class="grid-3">
+            <div>
+              <label>सुट्टीची तारीख (Leave Date)</label>
+              <input type="date" id="leaveDateInput">
+            </div>
+            <div>
+              <label>किती दिवस सुट्टी? (Days)</label>
+              <input type="number" id="leaveDaysCountInput" value="1" min="0.5" step="0.5" oninput="autoCalcSingleLeaveCut()">
+            </div>
+            <div>
+              <label>पगार कट रक्कम (Leave Cut ₹)</label>
+              <input type="number" id="leaveCutAmountInput" placeholder="400">
+            </div>
+          </div>
+          <label>सुट्टीचा मेसेज (हा मेसेज Girl च्या ID वर कायम दिसेल)</label>
+          <input type="text" id="leaveMessageInput" placeholder="उदा. Sunday सुट्टी घेतली आहे — एकूण 2 दिवस सुट्ट्या झाल्या आहेत.">
+          <button class="btn btn-warning" onclick="sendLeaveMessageToGirl()">📩 Girl च्या ID वर सुट्टीचा मेसेज पाठवा</button>
+        </div>
+
+        <div style="margin-top:14px;">
+          <div class="muted" style="font-weight:800;margin-bottom:6px;">या महिन्यातील नोंदवलेल्या सुट्ट्यांचे मेसेजेस:</div>
+          <div id="bossGirlLeaveLogs"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOSS SECTION 3: SERVICES & RATES -->
+    <div id="bossSec-services" class="hidden">
+      <div class="card">
+        <div class="card-title" id="serviceFormTitle">➕ नवीन काम जोडा किंवा रेट बदला</div>
+        <input type="hidden" id="editSrvId" value="">
+        <div class="grid-3">
+          <div>
+            <label>कामाचे नाव (Service Name)</label>
+            <input type="text" id="srvName" placeholder="उदा. Gold Facial">
+          </div>
+          <div>
+            <label>Emoji आयकॉन (उदा. 💆‍♀️, 💇‍♀️, 💅)</label>
+            <input type="text" id="srvEmoji" value="✨">
+          </div>
+          <div>
+            <label>कामाचा दर (Rate ₹)</label>
+            <input type="number" id="srvPrice" placeholder="1000">
+          </div>
+        </div>
+        <div class="grid-2">
+          <button class="btn btn-primary" onclick="saveService()">💾 काम & रेट सेव्ह करा</button>
+          <button class="btn btn-ghost" onclick="resetServiceForm()">✖️ Clear</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📋 तुमच्या पार्लरची कामे (Edit वर क्लिक करून रेट बदला)</div>
+        <div id="bossServiceList"></div>
+      </div>
+    </div>
+
+    <!-- BOSS SECTION 4: WHATSAPP OFFERS & CUSTOMERS -->
+    <div id="bossSec-customers" class="hidden">
+      <div class="card">
+        <div class="card-title">📣 तुमच्या कस्टमर्सना एका क्लिकवर WhatsApp Offer पाठवा</div>
+        <label>Offer मेसेज लिहा</label>
+        <textarea id="offerMsgText" rows="3" placeholder="उदा. 🌸 खास ऑफर! आमच्या पार्लरमध्ये Facial आणि Hair Spa वर 30% सूट! आजच भेट द्या. ✨"></textarea>
+
+        <label>Offer फोटो लिंक किंवा फोटो निवडा (Optional)</label>
+        <div class="grid-2">
+          <input type="url" id="offerPhotoUrl" placeholder="https://... (Offer Image URL)">
+          <input type="file" id="offerPhotoFile" accept="image/*" onchange="handleOfferImageUpload(event)">
+        </div>
+        <div id="offerImagePreviewWrap" class="hidden" style="margin-bottom:12px;">
+          <img id="offerImagePreview" style="max-height:130px;border-radius:12px;border:1px solid var(--border);" />
+        </div>
+
+        <div class="grid-2">
+          <button class="btn btn-success" onclick="broadcastOfferWhatsApp()">🚀 एका क्लिकवर सर्व कस्टमर्सना पाठवा (<span id="custCountBadge">0</span>)</button>
+          <button class="btn btn-primary" onclick="shareOfferImageNative()">🖼️ Share Offer Photo + Text</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📇 तुमच्या पार्लरचे सेव्ह केलेले कस्टमर WhatsApp नंबर</div>
+        <div id="bossCustomersList"></div>
+      </div>
+    </div>
+
+    <!-- BOSS SECTION 5: MY LINKED GIRLS -->
+    <div id="bossSec-girls" class="hidden">
+      <div class="card">
+        <div class="card-title">👧 माझ्या पार्लरला लिंक असलेल्या Girls</div>
+        <div id="bossLinkedGirlsList"></div>
+      </div>
+    </div>
+
+    <!-- BOSS SECTION 6: PARLOUR NAME & BILL HISTORY -->
+    <div id="bossSec-settings" class="hidden">
+      <div class="card">
+        <div class="card-title">🏷️ तुमच्या पार्लरचे नाव बदला (App Name)</div>
+        <label>पार्लरचे नाव (हेच नाव तुमच्या व तुमच्या मुलींच्या अ‍ॅपवर आणि बिल प्रिंटवर दिसेल)</label>
+        <input type="text" id="bossParlourNameInput" placeholder="उदा. रूपाली ब्युटी पार्लर">
+        <button class="btn btn-primary" onclick="saveParlourBrandName()">✨ पार्लरचे नाव सेव्ह करा</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🧾 तुमच्या पार्लरची मंजूर बिले, WhatsApp Bill व Reprint</div>
+        <div id="bossHistoryList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= GIRL PANEL (NO SERVER CONFIG ACCESS) ================= -->
+  <div id="girlPanel" class="hidden">
+
+    <!-- GIRL HOME SECTION -->
+    <div id="girlSec-home">
+      <div class="grid-3" style="margin-bottom:14px;">
+        <div class="stat-box">
+          <div class="stat-label">✨ आजचे मंजूर काम</div>
+          <div class="stat-val" id="girlTodaySales">₹0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">📊 महिन्याचे एकूण काम</div>
+          <div class="stat-val" id="girlMonthSales">₹0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">💰 कमिशन (<span id="girlCommRateBadge">0%</span>) + पगार</div>
+          <div class="stat-val" style="color:var(--success);" id="girlMonthEst">₹0</div>
+        </div>
+      </div>
+
+      <!-- BOSS ASSIGNED CLIENTS ALERT BOX FOR THIS GIRL -->
+      <div id="girlAssignedClientsWrap"></div>
+
+      <!-- PERMANENT LEAVE MESSAGES FROM BOSS ON GIRL ID -->
+      <div id="girlLeaveMessagesWrap"></div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>💅 केलेली कामे निवडा (बॉक्सवर टॅप करा)</span>
+          <span class="pill pill-pending" id="selectedCountPill">0 निवडले</span>
+        </div>
+        <div class="services-grid" id="girlServicesGrid"></div>
+
+        <div class="grid-2" style="margin-top:14px;">
+          <div>
+            <label>👩 कस्टमरचे नाव</label>
+            <input type="text" id="girlCustomerName" placeholder="उदा. स्नेहल मॅडम">
+          </div>
+          <div>
+            <label>📱 कस्टमरचा WhatsApp नंबर</label>
+            <input type="tel" id="girlCustomerPhone" placeholder="उदा. 9876543210">
+          </div>
+        </div>
+
+        <input type="hidden" id="girlActiveAssignId" value="">
+        <div id="girlActiveAssignBadge" class="hidden" style="margin-bottom:12px;padding:9px 12px;border-radius:11px;background:rgba(16,185,129,0.14);border:1px solid var(--success);display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;">
+          <span id="girlActiveAssignText" style="font-weight:800;color:var(--success);"></span>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="clearSelectedAssignment()" style="padding:4px 8px;font-size:11px;">✖️ वेगळे कस्टमर घ्या</button>
+        </div>
+
+        <button class="btn btn-primary" onclick="submitGirlWork()">🚀 काम पूर्ण झाले — Boss कडे पाठवा</button>
+      </div>
+    </div>
+
+    <!-- GIRL LOGS & LEAVE SECTION -->
+    <div id="girlSec-logs" class="hidden">
+      <div class="card">
+        <div class="card-title">📅 माझ्या सुट्ट्यांचे मेसेजेस (Boss कडून आलेले)</div>
+        <div id="girlFullLeaveHistory"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📋 आज मी केलेली कामे (Today's Log)</div>
+        <div id="girlTodayLogList"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- 1. BOSS LIVE APPROVAL POPUP -->
+<div class="modal-backdrop" id="liveApprovalModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <span class="pill pill-pending">🔔 नवीन कामाची विनंती!</span>
+      <button class="btn btn-ghost btn-sm" onclick="closeApprovalModal()">✕</button>
+    </div>
+    <h3 style="margin:4px 0 8px;font-size:18px;" id="modalGirlTitle">मुलीने काम पूर्ण केले आहे</h3>
+    <div id="modalWorkDetails" style="background:var(--card-alt);padding:12px;border-radius:12px;margin-bottom:14px;font-size:14px;"></div>
+    <div class="grid-2">
+      <button class="btn btn-success" onclick="modalAction('approved')">✅ Accept & Print Bill</button>
+      <button class="btn btn-danger" onclick="modalAction('rejected')">❌ Reject</button>
+    </div>
+  </div>
+</div>
+
+<!-- 2. GIRL NEW CLIENT ASSIGNED NOTIFICATION POPUP -->
+<div class="modal-backdrop" id="girlAssignModal">
+  <div class="modal" style="border-color: var(--success);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <span class="pill pill-approved">🔔 Boss ने नवीन कस्टमर दिला आहे!</span>
+      <button class="btn btn-ghost btn-sm" onclick="closeGirlAssignModal()">✕</button>
+    </div>
+    <h3 style="margin:4px 0 8px;font-size:19px;" id="gModalClientName">👩 कस्टमरचे नाव</h3>
+    <div id="gModalClientInfo" style="background:var(--card-alt);padding:12px;border-radius:12px;margin-bottom:14px;font-size:14px;"></div>
+    <button class="btn btn-primary" onclick="acceptAssignedClientToForm()">💅 काम सुरू करा (Select Services)</button>
+  </div>
+</div>
+
+<!-- 3. CUSTOMER BILL RECEIPT & PRINT MODAL -->
+<div class="modal-backdrop" id="billPrintModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <strong style="font-size:16px;">🧾 Customer Bill Receipt</strong>
+      <button class="btn btn-ghost btn-sm" onclick="closeBillModal()">✕</button>
+    </div>
+    <div id="receiptPrintArea" class="receipt-box"></div>
+    <div class="grid-2" style="margin-top:14px;">
+      <button class="btn btn-primary" onclick="window.print()">🖨️ Print Bill</button>
+      <button class="btn btn-success" id="waReceiptBtn" onclick="sendBillWhatsApp()">📲 त्या कस्टमरला WhatsApp Bill</button>
+    </div>
+  </div>
+</div>
+
+<!-- 4. ADMIN PASSWORD / BOSS ROOM LINK MODAL -->
+<div class="modal-backdrop" id="passChangeModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <strong style="font-size:16px;" id="passModalTitle">⚙️ ID सेटिंग्स</strong>
+      <button class="btn btn-ghost btn-sm" onclick="closePassModal()">✕</button>
+    </div>
+    <input type="hidden" id="passTargetUid">
+    <label>नवीन Password (एक ID फक्त याच पासवर्डने उघडेल)</label>
+    <input type="text" id="newPassInput" placeholder="नवीन पासवर्ड">
+    <div id="editGirlBossLinkWrap" class="hidden">
+      <label>लिंक केलेला Boss बदला (Assign Boss)</label>
+      <select id="editGirlBossSelect"></select>
+    </div>
+    <div id="editBossRoomWrap" class="hidden">
+      <label>Boss चा Server Room ID</label>
+      <input type="text" id="editBossRoomInput" placeholder="room_boss1">
+    </div>
+    <button class="btn btn-primary" onclick="saveChangedPassword()">💾 सेव्ह करा</button>
+  </div>
+</div>
+
+<script>
+  // =========================================================================
+  // PERMANENT SERVER CONFIGURATION (OPTIONAL: PASTE YOUR FIREBASE URL BELOW TO
+  // HARDCODE IT FOREVER, OR SAVE ONCE IN ADMIN PANEL / SHARE LINK TO ANY PHONE)
+  // =========================================================================
+  const HARDCODED_SERVER_URL = ""; // उदा. "https://your-project-default-rtdb.firebaseio.com"
+  const HARDCODED_SERVER_PREFIX = "parlour_network";
+
+  // Auto-extract server URL & prefix if shared via link (?s=...&p=...)
+  (function bootstrapServerFromUrlParams() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const sParam = params.get('s');
+      const pParam = params.get('p');
+      if (sParam) {
+        const decodedUrl = decodeURIComponent(atob(sParam)).replace(/\/+$/, '');
+        if (decodedUrl.startsWith('http')) {
+          localStorage.setItem('gb_server_url', decodedUrl);
+          if (pParam) {
+            localStorage.setItem('gb_server_prefix', pParam.replace(/[^a-zA-Z0-9_-]/g, '') || 'parlour_network');
+          }
+          // Clean URL bar after saving permanently to device storage
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+      } else if (HARDCODED_SERVER_URL && !localStorage.getItem('gb_server_url')) {
+        localStorage.setItem('gb_server_url', HARDCODED_SERVER_URL.replace(/\/+$/, ''));
+        localStorage.setItem('gb_server_prefix', HARDCODED_SERVER_PREFIX);
+      }
+    } catch (e) {}
+  })();
+
+  let currentUser = JSON.parse(sessionStorage.getItem('gb_user') || 'null');
+  let selectedServiceIds = new Set();
+  let activeModalWorkId = null;
+  let activeGirlAssignObj = null;
+  let lastPrintedBill = null;
+  let seenPopupIds = new Set(JSON.parse(localStorage.getItem('gb_seen_popups') || '[]'));
+  let seenAssignIds = new Set(JSON.parse(localStorage.getItem('gb_seen_assigns') || '[]'));
+  let syncInterval = null;
+  let offerPhotoBase64 = '';
+  let activeAdminSection = 'dashboard';
+  let activeBossSection = 'home';
+  let activeGirlSection = 'home';
+  let swRegistration = null;
+
+  function persistSeenIds() {
+    localStorage.setItem('gb_seen_popups', JSON.stringify([...seenPopupIds].slice(-100)));
+    localStorage.setItem('gb_seen_assigns', JSON.stringify([...seenAssignIds].slice(-100)));
+  }
+
+  // --- BACKGROUND SERVICE WORKER FOR SYSTEM NOTIFICATIONS ---
+  async function initBackgroundServiceWorker() {
+    if ('serviceWorker' in navigator) {
+      try {
+        const swCode = `
+          self.addEventListener('install', e => self.skipWaiting());
+          self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+          self.addEventListener('notificationclick', e => {
+            e.notification.close();
+            e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+              if (list.length > 0) return list[0].focus();
+              return self.clients.openWindow('./');
+            }));
+          });
+        `;
+        const blob = new Blob([swCode], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(blob);
+        swRegistration = await navigator.serviceWorker.register(swUrl);
+      } catch (e) {}
+    }
+  }
+  initBackgroundServiceWorker();
+
+  async function enableBackgroundAlerts() {
+    if (!('Notification' in window)) {
+      alert('या ब्राउझरमध्ये नोटिफिकेशन सपोर्ट नाही.');
+      return;
+    }
+    const perm = await Notification.requestPermission();
+    if (perm === 'granted') {
+      triggerSystemNotification('✅ Notifications चालू झाले!', 'आता अ‍ॅप बंद असले तरी Boss आणि Girls ला फोनवर नोटिफिकेशन पडेल.');
+    } else {
+      alert('कृपया फोन Settings मधून या साईटसाठी Notifications Allow करा.');
+    }
+  }
+
+  function playAlertTone() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, ctx.currentTime);
+      osc.frequency.setValueAtTime(1174, ctx.currentTime + 0.15);
+      gain.gain.setValueAtTime(0.28, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.5);
+    } catch (e) {}
+  }
+
+  async function triggerSystemNotification(title, body, tag) {
+    playAlertTone();
+    if (navigator.vibrate) navigator.vibrate([250, 100, 250]);
+    if ('Notification' in window && Notification.permission === 'granted') {
+      try {
+        if (swRegistration && swRegistration.showNotification) {
+          await swRegistration.showNotification(title, {
+            body,
+            tag: tag || ('gb_' + Date.now()),
+            renotify: true,
+            requireInteraction: true
+          });
+        } else {
+          new Notification(title, { body, tag: tag || ('gb_' + Date.now()) });
+        }
+      } catch (e) {
+        new Notification(title, { body });
+      }
+    }
+  }
+
+  // --- DEFAULT SERVICES TEMPLATE FOR EACH NEW BOSS ROOM ---
+  const DEFAULT_SERVICES = {
+    srv1: { id: 'srv1', emoji: '🤨', name: 'Eyebrows & Upper Lip', price: 100 },
+    srv2: { id: 'srv2', emoji: '💇‍♀️', name: 'Haircut (Layer / Step)', price: 400 },
+    srv3: { id: 'srv3', emoji: '🧖‍♀️', name: 'Gold / Fruit Facial', price: 1000 },
+    srv4: { id: 'srv4', emoji: '🦵', name: 'Full Arms & Legs Wax', price: 700 },
+    srv5: { id: 'srv5', emoji: '✨', name: 'Cleanup & D-Tan', price: 500 },
+    srv6: { id: 'srv6', emoji: '💆‍♀️', name: 'Hair Spa & Massage', price: 900 },
+    srv7: { id: 'srv7', emoji: '💄', name: 'Party / Bridal Makeup', price: 2000 },
+    srv8: { id: 'srv8', emoji: '💅', name: 'Manicure & Pedicure', price: 650 }
+  };
+
+  function createEmptyRoomData(parlourName) {
+    return {
+      settings: { parlourName: parlourName || 'Beauty Parlour' },
+      services: JSON.parse(JSON.stringify(DEFAULT_SERVICES)),
+      assignments: {},
+      customers: {},
+      logs: {}
+    };
+  }
+
+  // --- ONLY ADMIN DEFAULT ID EXISTS (NO DEFAULT BOSS OR GIRL IDs) ---
+  const DEFAULT_MASTER_USERS = {
+    admin: { id: 'admin', pass: '1234', role: 'admin', name: 'Master Admin', active: true, passVersion: 1 }
+  };
+
+  let masterUsers = JSON.parse(localStorage.getItem('gb_master_users_v6') || 'null') || JSON.parse(JSON.stringify(DEFAULT_MASTER_USERS));
+  let roomsData = JSON.parse(localStorage.getItem('gb_rooms_data_v6') || 'null') || {};
+
+  function getActiveRoomIdForUser(user) {
+    if (!user) return '';
+    if (user.role === 'boss') return user.roomId || ('room_' + user.id);
+    if (user.role === 'girl') {
+      const boss = masterUsers[user.bossId];
+      return (boss && boss.roomId) || ('room_' + (user.bossId || ''));
+    }
+    return '';
+  }
+
+  function getRoom(roomId) {
+    if (!roomId) return createEmptyRoomData('Beauty Parlour');
+    if (!roomsData[roomId]) {
+      const boss = Object.values(masterUsers).find(u => u.role === 'boss' && (u.roomId || ('room_' + u.id)) === roomId);
+      roomsData[roomId] = createEmptyRoomData(boss?.parlourName || 'Beauty Parlour');
+    }
+    const r = roomsData[roomId];
+    if (!r.settings) r.settings = { parlourName: 'Beauty Parlour' };
+    if (!r.services) r.services = JSON.parse(JSON.stringify(DEFAULT_SERVICES));
+    if (!r.assignments) r.assignments = {};
+    if (!r.customers) r.customers = {};
+    if (!r.logs) r.logs = {};
+    return r;
+  }
+
+  function ensureIntegrity() {
+    if (!masterUsers || typeof masterUsers !== 'object') {
+      masterUsers = JSON.parse(JSON.stringify(DEFAULT_MASTER_USERS));
+    }
+    if (!masterUsers.admin) {
+      masterUsers.admin = { id: 'admin', pass: '1234', role: 'admin', name: 'Master Admin', active: true, passVersion: 1 };
+    }
+    Object.values(masterUsers).forEach(u => {
+      if (typeof u.active === 'undefined') u.active = true;
+      if (typeof u.passVersion === 'undefined') u.passVersion = 1;
+      if (u.role === 'boss' && !u.roomId) u.roomId = 'room_' + u.id;
+      if (u.role === 'girl') {
+        if (!u.advance) u.advance = {};
+        if (!u.leaves) u.leaves = {};
+        if (typeof u.commRate === 'undefined') u.commRate = 10;
+      }
+    });
+  }
+  ensureIntegrity();
+
+  function saveLocalAll() {
+    localStorage.setItem('gb_master_users_v6', JSON.stringify(masterUsers));
+    localStorage.setItem('gb_rooms_data_v6', JSON.stringify(roomsData));
+  }
+
+  // --- FIREBASE SERVER CONFIG (ADMIN ONLY) ---
+  function getServerConfig() {
+    const savedUrl = localStorage.getItem('gb_server_url') || HARDCODED_SERVER_URL || '';
+    const savedPrefix = localStorage.getItem('gb_server_prefix') || HARDCODED_SERVER_PREFIX || 'parlour_network';
+    return {
+      url: savedUrl.replace(/\/+$/, ''),
+      prefix: savedPrefix.replace(/^\/+|\/+$/g, '')
+    };
+  }
+
+  async function pushMasterDirectory() {
+    saveLocalAll();
+    const cfg = getServerConfig();
+    if (!cfg.url) return;
+    try {
+      await fetch(`${cfg.url}/${cfg.prefix}/master_directory.json`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(masterUsers)
+      });
+      updateSyncUI(true);
+    } catch (e) { updateSyncUI(false); }
+  }
+
+  async function pushRoomData(roomId) {
+    saveLocalAll();
+    const cfg = getServerConfig();
+    if (!cfg.url || !roomId) return;
+    try {
+      await fetch(`${cfg.url}/${cfg.prefix}/rooms/${roomId}.json`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(getRoom(roomId))
+      });
+      updateSyncUI(true);
+    } catch (e) { updateSyncUI(false); }
+  }
+
+  async function pullFromServer() {
+    const cfg = getServerConfig();
+    if (!cfg.url) { updateSyncUI(false); return; }
+    try {
+      // 1. Always fetch latest master directory from server so password changes & ON/OFF take effect immediately across all devices
+      const mRes = await fetch(`${cfg.url}/${cfg.prefix}/master_directory.json?t=${Date.now()}`);
+      const remoteUsers = await mRes.json();
+      if (remoteUsers && remoteUsers.admin) {
+        masterUsers = remoteUsers;
+        ensureIntegrity();
+      } else {
+        await pushMasterDirectory();
+      }
+
+      // 2. Enforce strict single-password & ON/OFF validation for active session
+      if (currentUser) {
+        const fresh = masterUsers[currentUser.id];
+        if (!fresh || fresh.active === false || fresh.pass !== currentUser.pass) {
+          alert('⛔ तुमचा Password बदलला आहे किंवा ID बंद केला आहे. कृपया नवीन Password ने लॉगिन करा.');
+          logout();
+          return;
+        }
+        if (fresh.role === 'girl' && masterUsers[fresh.bossId]?.active === false) {
+          alert('⛔ तुमच्या Boss चा ID बंद (OFF) केला आहे!');
+          logout();
+          return;
+        }
+        currentUser = fresh;
+        sessionStorage.setItem('gb_user', JSON.stringify(fresh));
+
+        if (fresh.role === 'boss' || fresh.role === 'girl') {
+          const myRoomId = getActiveRoomIdForUser(fresh);
+          const rRes = await fetch(`${cfg.url}/${cfg.prefix}/rooms/${myRoomId}.json?t=${Date.now()}`);
+          const remoteRoom = await rRes.json();
+          if (remoteRoom && remoteRoom.settings) {
+            roomsData[myRoomId] = remoteRoom;
+            getRoom(myRoomId);
+          } else {
+            await pushRoomData(myRoomId);
+          }
+        }
+      }
+
+      saveLocalAll();
+      updateSyncUI(true);
+      renderAll();
+    } catch (e) {
+      updateSyncUI(false);
+    }
+  }
+
+  function manualRefresh() {
+    pullFromServer();
+    renderAll();
+  }
+
+  function updateSyncUI(isLive) {
+    const dot = document.getElementById('syncDot');
+    const txt = document.getElementById('syncText');
+    const admStat = document.getElementById('adminServerStatus');
+    const cfg = getServerConfig();
+    if (cfg.url && isLive) {
+      dot.classList.add('live');
+      txt.textContent = 'Server Live';
+      if (admStat) admStat.textContent = '🟢 Connected';
+    } else if (cfg.url) {
+      dot.classList.remove('live');
+      txt.textContent = 'Connecting...';
+      if (admStat) admStat.textContent = '🟡 Connecting';
+    } else {
+      dot.classList.remove('live');
+      txt.textContent = 'Local';
+      if (admStat) admStat.textContent = '⚪ Local Only';
+    }
+  }
+
+  // --- ADMIN SERVER PAGE & MULTI-PHONE SHARE LINK ---
+  function buildShareableAppUrl(url, prefix) {
+    const baseUrl = window.location.origin + window.location.pathname;
+    const encodedS = btoa(encodeURIComponent(url));
+    return `${baseUrl}?s=${encodeURIComponent(encodedS)}&p=${encodeURIComponent(prefix)}`;
+  }
+
+  async function saveAdminServerConfig() {
+    const url = document.getElementById('adminFbUrlInput').value.trim().replace(/\/+$/, '');
+    const prefix = document.getElementById('adminFbPrefixInput').value.trim().replace(/^\/+|\/+$/g, '') || 'parlour_network';
+    if (!url) return alert('कृपया valid Firebase Realtime Database URL टाका.');
+    localStorage.setItem('gb_server_url', url);
+    localStorage.setItem('gb_server_prefix', prefix);
+    await pushMasterDirectory();
+    for (const rId of Object.keys(roomsData)) {
+      await pushRoomData(rId);
+    }
+    startSyncLoop();
+    renderAdmin();
+    alert('✅ Server कायमचा जोडला गेला! आता खालील App Link कोणत्याही फोनवर पाठवा—ती लिंक उघडताच ऑटोमॅटिक Server कनेक्ट होईल.');
+  }
+
+  function copyShareAppLink() {
+    const inp = document.getElementById('generatedShareLinkInput');
+    inp.select();
+    inp.setSelectionRange(0, 99999);
+    navigator.clipboard?.writeText(inp.value);
+    alert('📋 App Link कॉपी झाली! आता ही लिंक WhatsApp वर Boss आणि Girls ला पाठवा.');
+  }
+
+  function shareAppLinkWhatsApp() {
+    const link = document.getElementById('generatedShareLinkInput').value;
+    const msg = `*✨ Parlour App Link ✨*\nखालील लिंकवर क्लिक करून तुमचा Login ID आणि Password टाकून अ‍ॅप उघडा:\n${link}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+  }
+
+  function disconnectAdminServer() {
+    localStorage.removeItem('gb_server_url');
+    updateSyncUI(false);
+    renderAdmin();
+    alert('🔌 Server डिस्कनेक्ट केला (Local Mode चालू).');
+  }
+
+  function startSyncLoop() {
+    if (syncInterval) clearInterval(syncInterval);
+    syncInterval = setInterval(pullFromServer, 2500);
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') pullFromServer();
+  });
+
+  // --- DRAWER MENU ---
+  function openDrawer() {
+    document.getElementById('navDrawer').classList.add('open');
+    document.getElementById('drawerBackdrop').classList.add('show');
+  }
+  function closeDrawer() {
+    document.getElementById('navDrawer').classList.remove('open');
+    document.getElementById('drawerBackdrop').classList.remove('show');
+  }
+
+  function buildDrawerMenu() {
+    const box = document.getElementById('drawerMenuLinks');
+    if (!currentUser) { box.innerHTML = ''; return; }
+    document.getElementById('drawerBrandName').textContent = document.getElementById('headerAppName').textContent;
+    document.getElementById('drawerUserRole').textContent = `${currentUser.name} (${currentUser.role.toUpperCase()})`;
+
+    if (currentUser.role === 'admin') {
+      box.innerHTML = `
+        <button class="drawer-item ${activeAdminSection === 'dashboard' ? 'active' : ''}" onclick="navigateAdmin('dashboard')">
+          <span>🛡️ Boss Rooms & Girls कंट्रोल</span>
+        </button>
+        <button class="drawer-item ${activeAdminSection === 'server' ? 'active' : ''}" onclick="navigateAdmin('server')">
+          <span>☁️ Server & Phone Link शेअर करा</span>
+        </button>
+      `;
+    } else if (currentUser.role === 'boss') {
+      const room = getRoom(getActiveRoomIdForUser(currentUser));
+      const pendingCnt = Object.values(room.logs || {}).filter(l => l.status === 'pending').length;
+      const items = [
+        { id: 'home', label: '🏠 Home (Client द्या & Approve)', badge: pendingCnt ? `${pendingCnt}` : '' },
+        { id: 'payroll', label: '💰 पगार, कमिशन % & सुट्टी मेसेज', badge: '' },
+        { id: 'services', label: '💇‍♀️ पार्लर कामे & रेट्स', badge: '' },
+        { id: 'girls', label: '👧 माझ्या लिंक Girls', badge: '' },
+        { id: 'customers', label: '📲 WhatsApp Offers (One-Click)', badge: '' },
+        { id: 'settings', label: '🏷️ पार्लर नाव & Print बिले', badge: '' }
+      ];
+      box.innerHTML = items.map(it => `
+        <button class="drawer-item ${activeBossSection === it.id ? 'active' : ''}" onclick="navigateBoss('${it.id}')">
+          <span>${it.label}</span>
+          ${it.badge ? `<span class="pill pill-pending">${it.badge}</span>` : ''}
+        </button>
+      `).join('');
+    } else if (currentUser.role === 'girl') {
+      const room = getRoom(getActiveRoomIdForUser(currentUser));
+      const assignCnt = Object.values(room.assignments || {}).filter(a => a.girlId === currentUser.id && a.status === 'assigned').length;
+      const items = [
+        { id: 'home', label: '💅 काम निवडा & Submit', badge: assignCnt ? `${assignCnt} New` : '' },
+        { id: 'logs', label: '📅 सुट्ट्यांचे मेसेज & कामाची नोंद', badge: '' }
+      ];
+      box.innerHTML = items.map(it => `
+        <button class="drawer-item ${activeGirlSection === it.id ? 'active' : ''}" onclick="navigateGirl('${it.id}')">
+          <span>${it.label}</span>
+          ${it.badge ? `<span class="pill pill-approved">${it.badge}</span>` : ''}
+        </button>
+      `).join('');
+    }
+  }
+
+  function navigateAdmin(sec) {
+    activeAdminSection = sec;
+    ['dashboard', 'server'].forEach(s => {
+      document.getElementById('adminSec-' + s).classList.toggle('hidden', s !== sec);
+    });
+    closeDrawer();
+    renderAdmin();
+  }
+
+  function navigateBoss(sec) {
+    activeBossSection = sec;
+    ['home', 'payroll', 'services', 'girls', 'customers', 'settings'].forEach(s => {
+      document.getElementById('bossSec-' + s).classList.toggle('hidden', s !== sec);
+    });
+    closeDrawer();
+    renderBoss();
+  }
+
+  function navigateGirl(sec) {
+    activeGirlSection = sec;
+    ['home', 'logs'].forEach(s => {
+      document.getElementById('girlSec-' + s).classList.toggle('hidden', s !== sec);
+    });
+    closeDrawer();
+    renderGirl();
+  }
+
+  // --- THEME ---
+  function toggleTheme() {
+    document.body.classList.toggle('light');
+    const isLight = document.body.classList.contains('light');
+    localStorage.setItem('gb_theme', isLight ? 'light' : 'dark');
+    document.getElementById('themeBtn').textContent = isLight ? '🌙' : '☀️';
+  }
+  if (localStorage.getItem('gb_theme') === 'light') {
+    document.body.classList.add('light');
+    document.getElementById('themeBtn').textContent = '🌙';
+  }
+
+  // --- STRICT SINGLE-PASSWORD LOGIN ---
+  async function handleLogin() {
+    const id = document.getElementById('loginId').value.trim().toLowerCase();
+    const pass = document.getElementById('loginPass').value.trim();
+
+    if (!id || !pass) return alert('कृपया User ID आणि Password टाका.');
+
+    // Always pull latest server directory first so changed passwords & new IDs sync immediately
+    if (getServerConfig().url) {
+      await pullFromServer();
+    }
+
+    const user = masterUsers[id];
+    // Strict exact match against ONLY the current active password of that ID (old password never works)
+    if (!user || String(user.pass) !== String(pass)) {
+      return alert('❌ चुकीचा User ID किंवा Password! जुना पासवर्ड चालणार नाही.');
+    }
+
+    if (user.role === 'boss' && user.active === false) {
+      return alert('⛔ तुमचा Boss ID सध्या Admin ने बंद (OFF) केला आहे.');
+    }
+    if (user.role === 'girl') {
+      if (user.active === false) return alert('⛔ तुमचा Girl ID सध्या बंद (OFF) आहे.');
+      const boss = masterUsers[user.bossId];
+      if (!boss || boss.active === false) {
+        return alert('⛔ तुमच्या Boss चा ID बंद (OFF) केल्यामुळे तुमचा ID देखील बंद झाला आहे.');
+      }
+    }
+
+    if ('Notification' in window && Notification.permission === 'default') {
+      Notification.requestPermission();
+    }
+
+    currentUser = user;
+    sessionStorage.setItem('gb_user', JSON.stringify(user));
+    document.getElementById('loginId').value = '';
+    document.getElementById('loginPass').value = '';
+
+    selectedServiceIds.clear();
+    clearSelectedAssignment();
+
+    if (getServerConfig().url) {
+      await pullFromServer();
+    }
+    renderAll();
+  }
+
+  function logout() {
+    currentUser = null;
+    sessionStorage.removeItem('gb_user');
+    selectedServiceIds.clear();
+    clearSelectedAssignment();
+    renderAll();
+  }
+
+  function updateBrandDisplay() {
+    let brandName = 'Glamour Beauty Parlour';
+    if (currentUser && currentUser.role !== 'admin') {
+      const room = getRoom(getActiveRoomIdForUser(currentUser));
+      const bossObj = currentUser.role === 'boss' ? masterUsers[currentUser.id] : masterUsers[currentUser.bossId];
+      brandName = room.settings?.parlourName || bossObj?.parlourName || 'Beauty Parlour';
+    }
+    document.getElementById('headerAppName').textContent = brandName;
+    document.getElementById('loginBrandHeading').textContent = brandName;
+    document.title = brandName;
+  }
+
+  // ================= ADMIN FUNCTIONS =================
+  function toggleNewAccFields() {
+    const r = document.getElementById('newAccRole').value;
+    document.getElementById('newAccGirlExtras').classList.toggle('hidden', r !== 'girl');
+    document.getElementById('newAccBossExtras').classList.toggle('hidden', r !== 'boss');
+  }
+
+  async function createAccount() {
+    const role = document.getElementById('newAccRole').value;
+    const name = document.getElementById('newAccName').value.trim();
+    const id = document.getElementById('newAccId').value.trim().toLowerCase().replace(/\s+/g, '');
+    const pass = document.getElementById('newAccPass').value.trim();
+
+    if (!name || !id || !pass) return alert('कृपया सर्व माहिती भरा.');
+    if (masterUsers[id]) return alert('हा Login ID आधीच अस्तित्वात आहे!');
+
+    if (role === 'boss') {
+      const parlourName = document.getElementById('newAccParlourName').value.trim() || (name + ' Parlour');
+      const customRoom = document.getElementById('newAccRoomId').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
+      const roomId = customRoom || ('room_' + id);
+      masterUsers[id] = { id, pass, role: 'boss', name, parlourName, roomId, active: true, passVersion: 1 };
+      roomsData[roomId] = createEmptyRoomData(parlourName);
+      await pushMasterDirectory();
+      await pushRoomData(roomId);
+      alert(`✅ नवीन Boss ID "${id}" आणि त्यांची स्वतंत्र Room "${roomId}" तयार झाली!`);
+    } else {
+      const bossId = document.getElementById('newAccBossLink').value;
+      if (!bossId) return alert('आधी किमान एक Boss ID तयार करा.');
+      const salary = Number(document.getElementById('newAccSalary').value || 0);
+      const commRate = Number(document.getElementById('newAccCommRate').value || 0);
+      masterUsers[id] = { id, pass, role: 'girl', name, bossId, salary, commRate, active: true, passVersion: 1, advance: {}, leaves: {} };
+      await pushMasterDirectory();
+      alert(`✅ नवीन Girl ID "${id}" तयार झाला!`);
+    }
+
+    document.getElementById('newAccName').value = '';
+    document.getElementById('newAccId').value = '';
+    document.getElementById('newAccPass').value = '';
+    document.getElementById('newAccRoomId').value = '';
+    renderAll();
+  }
+
+  async function toggleUserActive(uid) {
+    if (uid === 'admin') return;
+    const u = masterUsers[uid];
+    if (!u) return;
+    u.active = !(u.active !== false);
+    await pushMasterDirectory();
+    renderAdmin();
+  }
+
+  function openPassModal(uid) {
+    const u = masterUsers[uid];
+    if (!u) return;
+    document.getElementById('passTargetUid').value = uid;
+    document.getElementById('passModalTitle').textContent = `⚙️ ${u.name} (${uid}) सेटिंग्स`;
+    document.getElementById('newPassInput').value = u.pass;
+
+    const linkWrap = document.getElementById('editGirlBossLinkWrap');
+    const roomWrap = document.getElementById('editBossRoomWrap');
+    if (u.role === 'girl') {
+      linkWrap.classList.remove('hidden');
+      roomWrap.classList.add('hidden');
+      const bosses = Object.values(masterUsers).filter(x => x.role === 'boss');
+      const sel = document.getElementById('editGirlBossSelect');
+      sel.innerHTML = bosses.map(b => `<option value="${b.id}">${b.name} (${b.id} • ${b.roomId})</option>`).join('');
+      sel.value = u.bossId || '';
+    } else if (u.role === 'boss') {
+      linkWrap.classList.add('hidden');
+      roomWrap.classList.remove('hidden');
+      document.getElementById('editBossRoomInput').value = u.roomId || ('room_' + u.id);
+    } else {
+      linkWrap.classList.add('hidden');
+      roomWrap.classList.add('hidden');
+    }
+    document.getElementById('passChangeModal').classList.add('show');
+  }
+  function closePassModal() { document.getElementById('passChangeModal').classList.remove('show'); }
+
+  async function saveChangedPassword() {
+    const uid = document.getElementById('passTargetUid').value;
+    const newPass = document.getElementById('newPassInput').value.trim();
+    if (!newPass) return alert('कृपया नवीन पासवर्ड टाका.');
+    const u = masterUsers[uid];
+    if (u) {
+      // Overwrite password strictly so old password is completely invalidated
+      u.pass = newPass;
+      u.passVersion = (u.passVersion || 1) + 1;
+
+      if (u.role === 'girl') u.bossId = document.getElementById('editGirlBossSelect').value;
+      if (u.role === 'boss') {
+        const newRoom = document.getElementById('editBossRoomInput').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
+        if (newRoom) {
+          u.roomId = newRoom;
+          getRoom(newRoom);
+          await pushRoomData(newRoom);
+        }
+      }
+      if (currentUser && currentUser.id === uid) {
+        currentUser.pass = newPass;
+        currentUser.passVersion = u.passVersion;
+        sessionStorage.setItem('gb_user', JSON.stringify(currentUser));
+      }
+      await pushMasterDirectory();
+      closePassModal();
+      renderAdmin();
+      alert('✅ नवीन Password सेव्ह झाला! जुना पासवर्ड आता कायमचा बंद झाला आहे.');
+    }
+  }
+
+  async function deleteUser(uid) {
+    if (uid === 'admin') return;
+    if (!confirm(`ID "${uid}" डिलीट करायचा का?`)) return;
+    delete masterUsers[uid];
+    await pushMasterDirectory();
+    renderAll();
+  }
+
+  function renderAdmin() {
+    const users = Object.values(masterUsers);
+    const bosses = users.filter(u => u.role === 'boss');
+    const girls = users.filter(u => u.role === 'girl');
+    document.getElementById('adminBossCount').textContent = bosses.length;
+    document.getElementById('adminGirlCount').textContent = girls.length;
+
+    const cfg = getServerConfig();
+    document.getElementById('adminFbUrlInput').value = cfg.url;
+    document.getElementById('adminFbPrefixInput').value = cfg.prefix;
+    document.getElementById('previewPrefix1').textContent = cfg.prefix;
+    document.getElementById('previewPrefix2').textContent = cfg.prefix;
+
+    const shareBox = document.getElementById('shareLinkBox');
+    if (cfg.url) {
+      shareBox.classList.remove('hidden');
+      document.getElementById('generatedShareLinkInput').value = buildShareableAppUrl(cfg.url, cfg.prefix);
+    } else {
+      shareBox.classList.add('hidden');
+    }
+    updateSyncUI(Boolean(cfg.url));
+
+    document.getElementById('newAccBossLink').innerHTML = bosses.length
+      ? bosses.map(b => `<option value="${b.id}">${b.name} (${b.id} • Room: ${b.roomId})</option>`).join('')
+      : '<option value="">आधी Boss ID तयार करा</option>';
+
+    document.getElementById('adminUsersList').innerHTML = users.map(u => {
+      const isOn = u.active !== false;
+      const bossOfGirl = u.role === 'girl' ? masterUsers[u.bossId] : null;
+      const bossOffWarning = (u.role === 'girl' && bossOfGirl && bossOfGirl.active === false) ? ' (Boss OFF असल्याने बंद)' : '';
+      const linkedGirlsCount = u.role === 'boss' ? girls.filter(g => g.bossId === u.id).length : 0;
+
+      return `
+        <div class="list-row">
+          <div>
+            <strong>${u.name}</strong>
+            <span class="pill pill-${u.role === 'admin' ? 'rejected' : u.role === 'boss' ? 'pending' : 'approved'}">${u.role.toUpperCase()}</span>
+            ${u.role !== 'admin' ? `<span class="pill ${isOn && !bossOffWarning ? 'pill-approved' : 'pill-rejected'}">${isOn && !bossOffWarning ? 'ON' : 'OFF' + bossOffWarning}</span>` : ''}
+            <div class="muted">
+              ID: <code>${u.id}</code> | Active Pass: <code>${u.pass}</code>
+              ${u.role === 'boss' ? ` | Room: <code>${u.roomId}</code> | Girls: <strong>${linkedGirlsCount}</strong> | पार्लर: ${u.parlourName || ''}` : ''}
+              ${u.role === 'girl' ? ` | Boss: <code>${u.bossId}</code> (${bossOfGirl?.roomId || ''}) | पगार: ₹${u.salary} | कमिशन: ${u.commRate || 0}%` : ''}
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            ${u.role !== 'admin' ? `
+              <label class="switch" title="ON / OFF करा" style="margin:0;">
+                <input type="checkbox" ${isOn ? 'checked' : ''} onchange="toggleUserActive('${u.id}')">
+                <span class="slider"></span>
+              </label>
+            ` : ''}
+            <button class="btn btn-ghost btn-sm" onclick="openPassModal('${u.id}')">🔑 Pass / Edit</button>
+            ${u.id !== 'admin' ? `<button class="btn btn-danger btn-sm" onclick="deleteUser('${u.id}')">🗑️</button>` : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // ================= BOSS FUNCTIONS (ISOLATED BY BOSS ROOM) =================
+  function getMyLinkedGirls() {
+    return Object.values(masterUsers).filter(u => u.role === 'girl' && u.bossId === currentUser.id);
+  }
+
+  async function assignClientToGirl() {
+    const roomId = getActiveRoomIdForUser(currentUser);
+    const room = getRoom(roomId);
+    const custName = document.getElementById('walkinCustName').value.trim();
+    const rawPhone = document.getElementById('walkinCustPhone').value.replace(/\D/g, '');
+    const girlId = document.getElementById('walkinGirlSelect').value;
+    const note = document.getElementById('walkinServiceNote').value.trim();
+
+    if (!custName) return alert('कृपया कस्टमरचे नाव टाका.');
+    if (!girlId) return alert('कृपया Girl निवडा.');
+
+    const cleanPhone = rawPhone.length === 10 ? '91' + rawPhone : rawPhone;
+    if (cleanPhone.length >= 10) {
+      room.customers[cleanPhone] = { name: custName, phone: cleanPhone, addedAt: new Date().toISOString().slice(0, 10) };
+    }
+
+    const id = 'asg_' + Date.now();
+    room.assignments[id] = {
+      id,
+      bossId: currentUser.id,
+      girlId,
+      custName,
+      custPhone: cleanPhone,
+      note,
+      status: 'assigned',
+      time: new Date().toTimeString().slice(0, 5),
+      timestamp: Date.now()
+    };
+
+    document.getElementById('walkinCustName').value = '';
+    document.getElementById('walkinCustPhone').value = '';
+    document.getElementById('walkinServiceNote').value = '';
+    await pushRoomData(roomId);
+    renderBoss();
+    const gObj = masterUsers[girlId];
+    alert(`📲 कस्टमर "${custName}" चे काम ${gObj ? gObj.name : girlId} कडे पाठवले आहे! तिच्या फोनवर नोटिफिकेशन जाईल.`);
+  }
+
+  async function removeAssignment(asgId) {
+    const roomId = getActiveRoomIdForUser(currentUser);
+    const room = getRoom(roomId);
+    delete room.assignments[asgId];
+    await pushRoomData(roomId);
+    renderBoss();
+  }
+
+  async function updateWorkStatus(workId, status) {
+    const roomId = getActiveRoomIdForUser(currentUser);
+    const room = getRoom(roomId);
+    const w = room.logs[workId];
+    if (!w) return;
+    w.status = status;
+    w.reviewedAt = new Date().toISOString();
+
+    if (w.assignId && room.assignments[w.assignId]) {
+      room.assignments[w.assignId].status = status === 'approved' ? 'completed' : 'assigned';
+    }
+
+    await pushRoomData(roomId);
+    renderAll();
+
+    if (status === 'approved') {
+      openBillReceipt(workId);
+    }
+  }
+
+  function openBillReceipt(workId) {
+    const room = getRoom(getActiveRoomIdForUser(currentUser));
+    const w = room.logs[workId];
+    if (!w) return;
+    lastPrintedBill = w;
+    const parlourName = document.getElementById('headerAppName').textContent;
+    const girl = masterUsers[w.girlId];
+
+    document.getElementById('receiptPrintArea').innerHTML = `
+      <div class="receipt-center">
+        <div style="font-size:16px;font-weight:900;">${parlourName}</div>
+        <div style="font-size:11px;">Beauty & Wellness Receipt</div>
+      </div>
+      <div class="receipt-line"></div>
+      <div class="receipt-row"><span>Date: ${w.date}</span><span>${w.time || ''}</span></div>
+      <div class="receipt-row"><span>Bill No: #${w.id.slice(-5)}</span><span>Staff: ${girl ? girl.name : w.girlId}</span></div>
+      ${w.custName ? `<div>Client: <strong>${w.custName}</strong></div>` : ''}
+      ${w.custPhone ? `<div>WhatsApp: +${w.custPhone}</div>` : ''}
+      <div class="receipt-line"></div>
+      ${w.items.map(i => `
+        <div class="receipt-row">
+          <span>${i.name}</span>
+          <span>₹${i.price}</span>
+        </div>
+      `).join('')}
+      <div class="receipt-line"></div>
+      <div class="receipt-row" style="font-size:15px;font-weight:900;">
+        <span>TOTAL PAID:</span>
+        <span>₹${w.totalAmount}</span>
+      </div>
+      <div class="receipt-line"></div>
+      <div class="receipt-center" style="font-size:11px;">Thank you for visiting! ✨</div>
+    `;
+
+    const waBtn = document.getElementById('waReceiptBtn');
+    waBtn.textContent = w.custPhone ? `📲 WhatsApp Bill (+${w.custPhone})` : `📲 WhatsApp Bill पाठवा`;
+    document.getElementById('billPrintModal').classList.add('show');
+  }
+
+  function closeBillModal() {
+    document.getElementById('billPrintModal').classList.remove('show');
+  }
+
+  function sendBillWhatsApp() {
+    if (!lastPrintedBill) return;
+    const w = lastPrintedBill;
+    const parlourName = document.getElementById('headerAppName').textContent;
+    const itemsTxt = w.items.map(i => `• ${i.name}: ₹${i.price}`).join('\n');
+    const msg = `*🧾 ${parlourName} - E-Bill*\nDate: ${w.date} ${w.time || ''}\n${w.custName ? `Client: ${w.custName}\n` : ''}\n${itemsTxt}\n\n*Total Amount: ₹${w.totalAmount}*\nThank you for visiting! ✨`;
+    const phone = (w.custPhone || '').replace(/\D/g, '');
+    const url = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+    window.open(url, '_blank');
+  }
+
+  function checkLiveBossPopups(pendingLogs) {
+    if (!currentUser || currentUser.role !== 'boss') return;
+    const unshown = pendingLogs.find(w => !seenPopupIds.has(w.id));
+    if (unshown) {
+      seenPopupIds.add(unshown.id);
+      persistSeenIds();
+      activeModalWorkId = unshown.id;
+      const girl = masterUsers[unshown.girlId];
+      const gName = girl ? girl.name : unshown.girlId;
+      triggerSystemNotification(`🔔 ${gName} ने काम पूर्ण केले!`, `Client: ${unshown.custName || 'Walk-in'} | एकूण बिल: ₹${unshown.totalAmount}`, 'boss_req_' + unshown.id);
+
+      document.getElementById('modalGirlTitle').textContent = `👧 ${gName} ने काम पूर्ण केले!`;
+      document.getElementById('modalWorkDetails').innerHTML = `
+        ${unshown.custName ? `<div><strong>Client:</strong> ${unshown.custName} ${unshown.custPhone ? `(+${unshown.custPhone})` : ''}</div>` : ''}
+        <div style="margin-top:4px;"><strong>कामे:</strong> ${unshown.items.map(i => `${i.emoji || '✨'} ${i.name} (₹${i.price})`).join(', ')}</div>
+        <div style="margin-top:6px;"><strong>एकूण बिल:</strong> <span style="color:var(--success);font-weight:900;">₹${unshown.totalAmount}</span></div>
+      `;
+      document.getElementById('liveApprovalModal').classList.add('show');
+    }
+  }
+
+  function closeApprovalModal() {
+    document.getElementById('liveApprovalModal').classList.remove('show');
+    activeModalWorkId = null;
+  }
+
+  async function modalAction(status) {
+    if (activeModalWorkId) {
+      await updateWorkStatus(activeModalWorkId, status);
+    }
+    closeApprovalModal();
+  }
+
+  async function saveParlourBrandName() {
+    const newName = document.getElementById('bossParlourNameInput').value.trim();
+    if (!newName) return alert('कृपया पार्लरचे नाव टाका.');
+    const roomId = getActiveRoomIdForUser(currentUser);
+    const room = getRoom(roomId);
+    room.settings.parlourName = newName;
+    if (masterUsers[currentUser.id]) {
+      masterUsers[currentUser.id].parlourName = newName;
+      currentUser.parlourName = newName;
+      sessionStorage.setItem('gb_user', JSON.stringify(currentUser));
+    }
+    await pushMasterDirectory();
+    await pushRoomData(roomId);
+    updateBrandDisplay();
+    alert(`✅ पार्लरचे नाव "${newName}" सेट झाले!`);
+  }
+
+  // Services Edit / Add
+  function editServiceItem(sid) {
+    const room = getRoom(getActiveRoomIdForUser(currentUser));
+    const s = room.services[sid];
+    if (!s) return;
+    document.getElementById('editSrvId').value = s.id;
+    document.getElementById('srvName').value = s.name;
+    document.getElementById('srvEmoji').value = s.emoji || '✨';
+    document.getElementById('srvPrice').value = s.price;
+    document.getElementById('serviceFormTitle').textContent = `✏️ "${s.name}" चा रेट अपडेट करा`;
+    document.getElementById('srvPrice').focus();
+  }
+
+  function resetServiceForm() {
+    document.getElementById('editSrvId').value = '';
+    document.getElementById('srvName').value = '';
+    document.getElementById('srvEmoji').value = '✨';
+    document.getElementById('srvPrice').value = '';
+    document.getElementById('serviceFormTitle').textContent = '➕ नवीन काम जोडा किंवा रेट बदला';
+  }
+
+  async function saveService() {
+    const roomId = getActiveRoomIdForUser(currentUser);
+    const room = getRoom(roomId);
+    const editId = document.getElementById('editSrvId').value;
+    const name = document.getElementById('srvName').value.trim();
+    const emoji = document.getElementById('srvEmoji').value.trim() || '✨';
+    const price = Number(document.getElementById('srvPrice').value || 0);
+    if (!name || price <= 0) return alert('कृपया कामाचे नाव आणि दर टाका.');
+    const id = editId || ('srv_' + Date.now());
+    room.services[id] = { id, emoji, name, price };
+    resetServiceForm();
+    await pushRoomData(roomId);
+    renderAll();
+    alert('✅ कामाचा रेट सेव्ह झाला!');
+  }
+
+  async function deleteService(sid) {
+    if (!confirm('हे काम डिलीट करायचे का?')) return;
+    const roomId = getActiveRoomIdForUser(currentUser);
+    const room = getRoom(roomId);
+    delete room.services[sid];
+    await pushRoomData(roomId);
+    renderAll();
+  }
+
+  // --- PAYROLL & LEAVE MESSAGE SYSTEM ---
+  function getCurrentMonthStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  }
+
+  function autoCalcSingleLeaveCut() {
+    const salary = Number(document.getElementById('payMonthlySalary').value || 0);
+    const days = Number(document.getElementById('leaveDaysCountInput').value || 0);
+    document.getElementById('leaveCutAmountInput').value = Math.round((salary / 30) * days);
+  }
+
+  function loadGirlPaySettings() {
+    const gid = document.getElementById('payGirlSelect').value;
+    const month = document.getElementById('payrollMonth').value || getCurrentMonthStr();
+    const girl = masterUsers[gid];
+    if (!girl) return;
+    document.getElementById('payMonthlySalary').value = girl.salary || 0;
+    document.getElementById('payGirlCommPercent').value = girl.commRate || 0;
+    document.getElementById('payAdvance').value = (girl.advance && girl.advance[month]) || 0;
+    const dateEl = document.getElementById('leaveDateInput');
+    if (!dateEl.value) dateEl.value = new Date().toISOString().slice(0, 10);
+    autoCalcSingleLeaveCut();
+    renderBossLeaveLogsForGirl(girl, month);
+  }
+
+  async function saveGirlPaySettings() {
+    const gid = document.getElementById('payGirlSelect').value;
+    const month = document.getElementById('payrollMonth').value || getCurrentMonthStr();
+    const girl = masterUsers[gid];
+    if (!girl) return;
+    girl.salary = Number(document.getElementById('payMonthlySalary').value || 0);
+    girl.commRate = Number(document.getElementById('payGirlCommPercent').value || 0);
+    if (!girl.advance) girl.advance = {};
+    girl.advance[month] = Number(document.getElementById('payAdvance').value || 0);
+    await pushMasterDirectory();
+    renderBoss();
+    alert(`✅ ${girl.name} चा पगार ₹${girl.salary} आणि एकूण कामावर कमिशन ${girl.commRate}% सेव्ह झाले!`);
+  }
+
+  async function sendLeaveMessageToGirl() {
+    const gid = document.getElementById('payGirlSelect').value;
+    const girl = masterUsers[gid];
+    if (!girl) return;
+
+    const lDate = document.getElementById('leaveDateInput').value || new Date().toISOString().slice(0, 10);
+    const month = lDate.slice(0, 7);
+    const days = Number(document.getElementById('leaveDaysCountInput').value || 1);
+    const cutAmt = Number(document.getElementById('leaveCutAmountInput').value || 0);
+    const msg = document.getElementById('leaveMessageInput').value.trim();
+
+    if (!msg) return alert('कृपया सुट्टीचा मेसेज लिहा.');
+
+    if (!girl.leaves) girl.leaves = {};
+    if (!Array.isArray(girl.leaves[month])) {
+      girl.leaves[month] = [];
+    }
+
+    girl.leaves[month].push({
+      id: 'lv_' + Date.now(),
+      date: lDate,
+      days,
+      cutAmt,
+      message: msg,
+      sentAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    });
+
+    document.getElementById('leaveMessageInput').value = '';
+    await pushMasterDirectory();
+    renderBoss();
+    alert(`📩 "${girl.name}" च्या ID वर सुट्टीचा मेसेज पाठवला आहे!`);
+  }
+
+  async function deleteLeaveEntry(gid, month, lvId) {
+    const girl = masterUsers[gid];
+    if (!girl || !girl.leaves || !Array.isArray(girl.leaves[month])) return;
+    girl.leaves[month] = girl.leaves[month].filter(x => x.id !== lvId);
+    await pushMasterDirectory();
+    renderBoss();
+  }
+
+  function getMonthLeaveStats(girl, month) {
+    const raw = girl.leaves && girl.leaves[month];
+    if (Array.isArray(raw)) {
+      const totalDays = raw.reduce((s, x) => s + Number(x.days || 0), 0);
+      const totalCut = raw.reduce((s, x) => s + Number(x.cutAmt || 0), 0);
+      return { list: raw, totalDays, totalCut };
+    } else if (raw && typeof raw === 'object') {
+      return { list: [], totalDays: Number(raw.days || 0), totalCut: Number(raw.amount || 0) };
+    }
+    return { list: [], totalDays: 0, totalCut: 0 };
+  }
+
+  function renderBossLeaveLogsForGirl(girl, month) {
+    const st = getMonthLeaveStats(girl, month);
+    const box = document.getElementById('bossGirlLeaveLogs');
+    box.innerHTML = st.list.length ? st.list.map(lv => `
+      <div class="list-row">
+        <div>
+          <strong>📅 ${lv.date}</strong> (${lv.days} दिवस | कट: ₹${lv.cutAmt})
+          <div class="muted">${lv.message}</div>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="deleteLeaveEntry('${girl.id}', '${month}', '${lv.id}')">🗑️</button>
+      </div>
+    `).join('') : '<div class="muted">या महिन्यात कोणताही सुट्टीचा मेसेज नोंदवलेला नाही.</div>';
+  }
+
+  function renderBossPayroll() {
+    const monthInput = document.getElementById('payrollMonth');
+    if (!monthInput.value) monthInput.value = getCurrentMonthStr();
+    const month = monthInput.value;
+
+    const room = getRoom(getActiveRoomIdForUser(currentUser));
+    const girls = getMyLinkedGirls();
+    const logs = Object.values(room.logs || {}).filter(l => l.status === 'approved' && (l.date || '').startsWith(month));
+
+    const payList = document.getElementById('bossPayrollList');
+    if (!girls.length) {
+      payList.innerHTML = '<div class="muted">तुमच्या ID ला कोणतीही Girl लिंक केलेली नाही.</div>';
+      return;
+    }
+
+    payList.innerHTML = girls.map(g => {
+      const gLogs = logs.filter(l => l.girlId === g.id);
+      const totalWorkDone = gLogs.reduce((s, l) => s + Number(l.totalAmount || 0), 0);
+      const commPercent = Number(g.commRate || 0);
+      const totalComm = Math.round((totalWorkDone * commPercent) / 100);
+      const baseSalary = Number(g.salary || 0);
+      const adv = Number((g.advance && g.advance[month]) || 0);
+      const lvStats = getMonthLeaveStats(g, month);
+      const netPayable = baseSalary + totalComm - adv - lvStats.totalCut;
+
+      return `
+        <div class="stat-box" style="margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <strong style="font-size:16px;">👧 ${g.name} <span class="muted">(${g.id})</span></strong>
+            <span style="font-size:17px;font-weight:900;color:var(--success);">एकूण देय पगार: ₹${netPayable}</span>
+          </div>
+          <div class="grid-2" style="margin-top:8px;font-size:13px;">
+            <div>एकूण केलेले काम: <strong>₹${totalWorkDone}</strong></div>
+            <div>कमिशन (${commPercent}%): <strong style="color:var(--success);">+ ₹${totalComm}</strong></div>
+            <div>मासिक पगार: <strong>₹${baseSalary}</strong></div>
+            <div>सुट्टी कट (${lvStats.totalDays} दिवस): <strong style="color:var(--danger);">- ₹${lvStats.totalCut}</strong></div>
+            <div>उचल / Advance: <strong style="color:var(--danger);">- ₹${adv}</strong></div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // WhatsApp Offers
+  function handleOfferImageUpload(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      offerPhotoBase64 = ev.target.result;
+      document.getElementById('offerImagePreview').src = offerPhotoBase64;
+      document.getElementById('offerImagePreviewWrap').classList.remove('hidden');
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function broadcastOfferWhatsApp() {
+    const room = getRoom(getActiveRoomIdForUser(currentUser));
+    const custs = Object.values(room.customers || {});
+    if (!custs.length) return alert('अद्याप कोणताही कस्टमर WhatsApp नंबर सेव्ह नाही!');
+    const msg = document.getElementById('offerMsgText').value.trim();
+    const photoUrl = document.getElementById('offerPhotoUrl').value.trim();
+    if (!msg && !photoUrl) return alert('कृपया Offer मेसेज किंवा फोटो लिंक टाका.');
+    const brand = document.getElementById('headerAppName').textContent;
+
+    if (custs.length > 1 && !confirm(`एकूण ${custs.length} कस्टमर्सच्या पर्सनल WhatsApp वर Offer मेसेज पाठवायचा का?`)) return;
+
+    custs.forEach((c, idx) => {
+      const personalGreeting = c.name ? `नमस्कार *${c.name}*,\n` : '';
+      const fullText = `*✨ ${brand} ✨*\n\n${personalGreeting}${msg}${photoUrl ? `\n\n🖼️ Offer Photo: ${photoUrl}` : ''}`;
+      const encoded = encodeURIComponent(fullText);
+      setTimeout(() => window.open(`https://wa.me/${c.phone}?text=${encoded}`, '_blank'), idx * 900);
+    });
+  }
+
+  async function shareOfferImageNative() {
+    const msg = document.getElementById('offerMsgText').value.trim();
+    const brand = document.getElementById('headerAppName').textContent;
+    if (offerPhotoBase64 && navigator.canShare) {
+      try {
+        const blob = await (await fetch(offerPhotoBase64)).blob();
+        const file = new File([blob], 'offer.png', { type: blob.type });
+        if (navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: brand, text: `✨ ${brand} ✨\n\n${msg}` });
+          return;
+        }
+      } catch (e) {}
+    }
+    broadcastOfferWhatsApp();
+  }
+
+  function renderBoss() {
+    const roomId = getActiveRoomIdForUser(currentUser);
+    const room = getRoom(roomId);
+    document.getElementById('bossRoomBadge').textContent = `Room: ${roomId}`;
+
+    const linkedGirls = getMyLinkedGirls();
+    const linkedGirlIds = new Set(linkedGirls.map(g => g.id));
+
+    const walkinSel = document.getElementById('walkinGirlSelect');
+    const prevWalkin = walkinSel.value;
+    walkinSel.innerHTML = linkedGirls.length
+      ? linkedGirls.map(g => `<option value="${g.id}">👧 ${g.name} (${g.id})</option>`).join('')
+      : '<option value="">कोणतीही Girl लिंक नाही</option>';
+    if (prevWalkin && linkedGirlIds.has(prevWalkin)) walkinSel.value = prevWalkin;
+
+    const activeAssigns = Object.values(room.assignments || {})
+      .filter(a => a.status === 'assigned' || a.status === 'submitted')
+      .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+    document.getElementById('bossActiveAssignmentsList').innerHTML = activeAssigns.length ? activeAssigns.map(a => {
+      const g = masterUsers[a.girlId];
+      const isSubmitted = a.status === 'submitted';
+      return `
+        <div class="list-row">
+          <div>
+            <strong>👩 ${a.custName}</strong> ${a.custPhone ? `<span class="muted">(+${a.custPhone})</span>` : ''}
+            <span class="pill ${isSubmitted ? 'pill-pending' : 'pill-approved'}">${isSubmitted ? 'Approval Pending' : 'काम सुरू आहे'}</span>
+            <div class="muted">सोपवलेली Girl: <strong style="color:var(--primary);">${g ? g.name : a.girlId}</strong> ${a.note ? `| काम: ${a.note}` : ''} (${a.time})</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="removeAssignment('${a.id}')">✖️ Cancel</button>
+        </div>
+      `;
+    }).join('') : '<div class="muted">सध्या कोणताही पेंडिंग कस्टमर असाइन केलेला नाही.</div>';
+
+    const allLogs = Object.values(room.logs || {}).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+    const pendingLogs = allLogs.filter(l => l.status === 'pending');
+    document.getElementById('pendingBadgeHome').textContent = `${pendingLogs.length} Pending`;
+
+    checkLiveBossPopups(pendingLogs);
+
+    document.getElementById('bossPendingList').innerHTML = pendingLogs.length ? pendingLogs.map(w => {
+      const girl = masterUsers[w.girlId];
+      return `
+        <div class="stat-box" style="margin-bottom:10px;border:2px solid var(--warning);">
+          <div style="display:flex;justify-content:space-between;">
+            <strong>👧 ${girl ? girl.name : w.girlId}</strong>
+            <span class="muted">${w.date} ${w.time || ''}</span>
+          </div>
+          ${w.custName ? `<div style="font-size:13px;margin-top:3px;">Client: <strong>${w.custName}</strong> ${w.custPhone ? `(+${w.custPhone})` : ''}</div>` : ''}
+          <div style="margin:6px 0;font-size:13px;">
+            ${w.items.map(i => `• ${i.emoji || '✨'} ${i.name} (₹${i.price})`).join('<br>')}
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;flex-wrap:wrap;gap:8px;">
+            <div>एकूण बिल: <strong style="color:var(--success);font-size:15px;">₹${w.totalAmount}</strong></div>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-success btn-sm" onclick="updateWorkStatus('${w.id}', 'approved')">✅ Accept & Print</button>
+              <button class="btn btn-danger btn-sm" onclick="updateWorkStatus('${w.id}', 'rejected')">❌ Reject</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('') : '<div class="muted">मंजुरीसाठी कोणतीही नवीन विनंती नाही.</div>';
+
+    document.getElementById('bossLinkedGirlsList').innerHTML = linkedGirls.length ? linkedGirls.map(g => `
+      <div class="list-row">
+        <div>
+          <strong>👧 ${g.name}</strong> <span class="pill ${g.active !== false ? 'pill-approved' : 'pill-rejected'}">${g.active !== false ? 'ACTIVE' : 'OFF'}</span>
+          <div class="muted">ID: <code>${g.id}</code> | मासिक पगार: ₹${g.salary} | एकूण कामावर कमिशन: <strong>${g.commRate || 0}%</strong></div>
+        </div>
+      </div>
+    `).join('') : '<div class="muted">तुमच्या ID ला कोणतीही Girl लिंक केलेली नाही.</div>';
+
+    document.getElementById('bossServiceList').innerHTML = Object.values(room.services || {}).map(s => `
+      <div class="list-row">
+        <div>
+          <strong>${s.emoji || '✨'} ${s.name}</strong>
+          <div class="muted">दर: ₹${s.price}</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-ghost btn-sm" onclick="editServiceItem('${s.id}')">✏️ Edit Rate</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteService('${s.id}')">🗑️</button>
+        </div>
+      </div>
+    `).join('');
+
+    const custs = Object.values(room.customers || {});
+    document.getElementById('custCountBadge').textContent = custs.length;
+    document.getElementById('bossCustomersList').innerHTML = custs.length ? custs.map(c => `
+      <div class="list-row">
+        <div>
+          <strong>👩 ${c.name}</strong>
+          <div class="muted">+${c.phone}</div>
+        </div>
+        <a class="btn btn-success btn-sm" style="text-decoration:none;" href="https://wa.me/${c.phone}" target="_blank">💬 WhatsApp</a>
+      </div>
+    `).join('') : '<div class="muted">अद्याप कोणताही कस्टमर सेव्ह नाही.</div>';
+
+    const paySel = document.getElementById('payGirlSelect');
+    const prevPay = paySel.value;
+    paySel.innerHTML = linkedGirls.map(g => `<option value="${g.id}">${g.name} (${g.id}) — कमिशन ${g.commRate || 0}%</option>`).join('');
+    if (prevPay && linkedGirlIds.has(prevPay)) paySel.value = prevPay;
+    loadGirlPaySettings();
+    renderBossPayroll();
+
+    const bInput = document.getElementById('bossParlourNameInput');
+    if (bInput && !bInput.value) bInput.value = document.getElementById('headerAppName').textContent;
+
+    document.getElementById('bossHistoryList').innerHTML = allLogs.length ? allLogs.map(w => {
+      const girl = masterUsers[w.girlId];
+      return `
+        <div class="list-row">
+          <div>
+            <strong>${w.custName || 'Client'}</strong> (${girl ? girl.name : w.girlId}) — ₹${w.totalAmount}
+            <div class="muted">${w.date} ${w.time || ''} ${w.custPhone ? `| +${w.custPhone}` : ''}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="pill pill-${w.status}">${w.status.toUpperCase()}</span>
+            ${w.status === 'approved' ? `<button class="btn btn-primary btn-sm" onclick="openBillReceipt('${w.id}')">🖨️ Print / WA</button>` : ''}
+          </div>
+        </div>
+      `;
+    }).join('') : '<div class="muted">अद्याप कोणतेही बिल नाही.</div>';
+  }
+
+  // ================= GIRL FUNCTIONS =================
+  function checkGirlAssignedPopups(myAssignments) {
+    if (!currentUser || currentUser.role !== 'girl') return;
+    const unshown = myAssignments.find(a => !seenAssignIds.has(a.id));
+    if (unshown) {
+      seenAssignIds.add(unshown.id);
+      persistSeenIds();
+      activeGirlAssignObj = unshown;
+      triggerSystemNotification(`🔔 Boss ने नवीन कस्टमर दिला!`, `${unshown.custName} ${unshown.note ? '- ' + unshown.note : ''}`, 'girl_asg_' + unshown.id);
+      document.getElementById('gModalClientName').textContent = `👩 कस्टमर: ${unshown.custName}`;
+      document.getElementById('gModalClientInfo').innerHTML = `
+        ${unshown.custPhone ? `<div><strong>WhatsApp:</strong> +${unshown.custPhone}</div>` : ''}
+        ${unshown.note ? `<div style="margin-top:4px;"><strong>काम:</strong> ${unshown.note}</div>` : ''}
+        <div class="muted" style="margin-top:4px;">वेळ: ${unshown.time}</div>
+      `;
+      document.getElementById('girlAssignModal').classList.add('show');
+    }
+  }
+
+  function closeGirlAssignModal() {
+    document.getElementById('girlAssignModal').classList.remove('show');
+  }
+
+  function acceptAssignedClientToForm() {
+    if (activeGirlAssignObj) fillClientFromAssignment(activeGirlAssignObj.id);
+    closeGirlAssignModal();
+  }
+
+  function fillClientFromAssignment(asgId) {
+    const room = getRoom(getActiveRoomIdForUser(currentUser));
+    const a = room.assignments[asgId];
+    if (!a) return;
+    document.getElementById('girlActiveAssignId').value = a.id;
+    document.getElementById('girlCustomerName').value = a.custName || '';
+    document.getElementById('girlCustomerPhone').value = (a.custPhone || '').replace(/^91/, '');
+    const badge = document.getElementById('girlActiveAssignBadge');
+    const txt = document.getElementById('girlActiveAssignText');
+    if (badge && txt) {
+      txt.textContent = `✅ निवडलेला Client: ${a.custName}${a.note ? ' (' + a.note + ')' : ''}`;
+      badge.classList.remove('hidden');
+    }
+    window.scrollTo({ top: 180, behavior: 'smooth' });
+  }
+
+  function clearSelectedAssignment() {
+    const idEl = document.getElementById('girlActiveAssignId');
+    const nameEl = document.getElementById('girlCustomerName');
+    const phoneEl = document.getElementById('girlCustomerPhone');
+    const badge = document.getElementById('girlActiveAssignBadge');
+    if (idEl) idEl.value = '';
+    if (nameEl) nameEl.value = '';
+    if (phoneEl) phoneEl.value = '';
+    if (badge) badge.classList.add('hidden');
+  }
+
+  function toggleSelectService(sid) {
+    if (selectedServiceIds.has(sid)) selectedServiceIds.delete(sid);
+    else selectedServiceIds.add(sid);
+    renderGirl();
+  }
+
+  async function submitGirlWork() {
+    if (selectedServiceIds.size === 0) return alert('कृपया किमान एक काम निवडून बॉक्सवर टॅप करा! ✨');
+
+    const roomId = getActiveRoomIdForUser(currentUser);
+    const room = getRoom(roomId);
+    const items = [];
+    let totalAmount = 0;
+
+    selectedServiceIds.forEach(sid => {
+      const s = room.services[sid];
+      if (s) {
+        items.push({ id: s.id, emoji: s.emoji || '✨', name: s.name, price: s.price });
+        totalAmount += Number(s.price);
+      }
+    });
+
+    const custName = document.getElementById('girlCustomerName').value.trim();
+    const rawPhone = document.getElementById('girlCustomerPhone').value.replace(/\D/g, '');
+    const cleanPhone = rawPhone.length === 10 ? '91' + rawPhone : rawPhone;
+    if (cleanPhone.length >= 10) {
+      room.customers[cleanPhone] = { name: custName || 'Parlour Client', phone: cleanPhone, addedAt: new Date().toISOString().slice(0, 10) };
+    }
+
+    const assignId = document.getElementById('girlActiveAssignId').value || '';
+    const now = new Date();
+    const id = 'work_' + Date.now();
+
+    if (assignId && room.assignments[assignId]) {
+      room.assignments[assignId].status = 'submitted';
+      room.assignments[assignId].submittedWorkId = id;
+    }
+
+    room.logs[id] = {
+      id,
+      girlId: currentUser.id,
+      bossId: currentUser.bossId || '',
+      assignId,
+      items,
+      totalAmount,
+      custName,
+      custPhone: cleanPhone,
+      status: 'pending',
+      date: now.toISOString().slice(0, 10),
+      time: now.toTimeString().slice(0, 5),
+      timestamp: Date.now()
+    };
+
+    selectedServiceIds.clear();
+    clearSelectedAssignment();
+    activeGirlAssignObj = null;
+    closeGirlAssignModal();
+    activeGirlSection = 'home';
+    document.getElementById('girlSec-home').classList.remove('hidden');
+    document.getElementById('girlSec-logs').classList.add('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    await pushRoomData(roomId);
+    renderAll();
+    alert('✅ काम पूर्ण झाले! Boss कडे पाठवले आहे.');
+  }
+
+  function renderGirl() {
+    const freshGirl = masterUsers[currentUser.id] || currentUser;
+    const room = getRoom(getActiveRoomIdForUser(freshGirl));
+
+    const myAssigns = Object.values(room.assignments || {})
+      .filter(a => a.girlId === freshGirl.id && a.status === 'assigned')
+      .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+    checkGirlAssignedPopups(myAssigns);
+
+    document.getElementById('girlAssignedClientsWrap').innerHTML = myAssigns.length ? `
+      <div class="assigned-banner">
+        <div style="font-weight:900;font-size:15px;margin-bottom:8px;">🔔 Boss ने दिलेले नवीन कस्टमर (${myAssigns.length})</div>
+        ${myAssigns.map(a => `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--border);gap:8px;flex-wrap:wrap;">
+            <div>
+              <strong>👩 ${a.custName}</strong> ${a.note ? `<span class="muted">(${a.note})</span>` : ''}
+              <div class="muted">वेळ: ${a.time}</div>
+            </div>
+            <button class="btn btn-success btn-sm" onclick="fillClientFromAssignment('${a.id}')">💅 काम निवडा</button>
+          </div>
+        `).join('')}
+      </div>
+    ` : '';
+
+    const srvs = Object.values(room.services || {});
+    document.getElementById('selectedCountPill').textContent = `${selectedServiceIds.size} निवडले`;
+    document.getElementById('girlServicesGrid').innerHTML = srvs.map(s => {
+      const isSel = selectedServiceIds.has(s.id);
+      return `
+        <div class="service-tile ${isSel ? 'selected' : ''}" onclick="toggleSelectService('${s.id}')">
+          <div class="tile-check">${isSel ? '✓' : ''}</div>
+          <div>
+            <div class="tile-emoji">${s.emoji || '✨'}</div>
+            <div class="tile-name">${s.name}</div>
+          </div>
+          <div>
+            <div class="tile-price">₹${s.price}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const monthStr = todayStr.slice(0, 7);
+    const myLogs = Object.values(room.logs || {})
+      .filter(l => l.girlId === freshGirl.id)
+      .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+    const todayLogs = myLogs.filter(l => l.date === todayStr);
+    const todayApproved = todayLogs.filter(l => l.status === 'approved');
+    const todaySales = todayApproved.reduce((s, l) => s + Number(l.totalAmount || 0), 0);
+
+    const monthApproved = myLogs.filter(l => l.status === 'approved' && (l.date || '').startsWith(monthStr));
+    const monthTotalSales = monthApproved.reduce((s, l) => s + Number(l.totalAmount || 0), 0);
+    const commPercent = Number(freshGirl.commRate || 0);
+    const monthComm = Math.round((monthTotalSales * commPercent) / 100);
+    const baseSalary = Number(freshGirl.salary || 0);
+    const adv = Number((freshGirl.advance && freshGirl.advance[monthStr]) || 0);
+    const lvStats = getMonthLeaveStats(freshGirl, monthStr);
+
+    document.getElementById('girlTodaySales').textContent = `₹${todaySales}`;
+    document.getElementById('girlMonthSales').textContent = `₹${monthTotalSales}`;
+    document.getElementById('girlCommRateBadge').textContent = `${commPercent}%`;
+    document.getElementById('girlMonthEst').textContent = `₹${baseSalary + monthComm - adv - lvStats.totalCut}`;
+
+    const leaveHtml = lvStats.list.length ? lvStats.list.slice().reverse().map(lv => `
+      <div class="leave-notice-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="color:var(--warning);font-size:14px;">📅 सुट्टी नोंद: ${lv.date} (${lv.days} दिवस)</strong>
+          <span class="pill pill-pending">कट: ₹${lv.cutAmt}</span>
+        </div>
+        <div style="margin-top:5px;font-size:13px;font-weight:700;">${lv.message}</div>
+      </div>
+    `).join('') : '';
+
+    document.getElementById('girlLeaveMessagesWrap').innerHTML = leaveHtml;
+    document.getElementById('girlFullLeaveHistory').innerHTML = leaveHtml || '<div class="muted">या महिन्यात कोणतीही सुट्टी नोंदवलेली नाही.</div>';
+
+    document.getElementById('girlTodayLogList').innerHTML = todayLogs.length ? todayLogs.map(w => `
+      <div class="list-row">
+        <div>
+          <strong>${w.custName ? w.custName + ' — ' : ''}${w.items.map(i => (i.emoji || '✨') + ' ' + i.name).join(', ')}</strong>
+          <div class="muted">${w.time || ''} | एकूण बिल: ₹${w.totalAmount}</div>
+        </div>
+        <span class="pill pill-${w.status}">${w.status.toUpperCase()}</span>
+      </div>
+    `).join('') : '<div class="muted">आज अद्याप कोणतेही काम सबमिट केलेले नाही.</div>';
+  }
+
+  // --- MAIN RENDER ---
+  function renderAll() {
+    updateBrandDisplay();
+    const loginEl = document.getElementById('loginScreen');
+    const adminEl = document.getElementById('adminPanel');
+    const bossEl = document.getElementById('bossPanel');
+    const girlEl = document.getElementById('girlPanel');
+    const menuBtn = document.getElementById('menuBtn');
+    const refreshBtn = document.getElementById('topRefreshBtn');
+    const notifBtn = document.getElementById('notifPermBtn');
+    const badge = document.getElementById('roleBadge');
+
+    loginEl.classList.add('hidden');
+    adminEl.classList.add('hidden');
+    bossEl.classList.add('hidden');
+    girlEl.classList.add('hidden');
+
+    if (!currentUser) {
+      loginEl.classList.remove('hidden');
+      menuBtn.classList.add('hidden');
+      refreshBtn.classList.add('hidden');
+      notifBtn.classList.add('hidden');
+      badge.textContent = 'LOGIN';
+      return;
+    }
+
+    menuBtn.classList.remove('hidden');
+    refreshBtn.classList.remove('hidden');
+    notifBtn.classList.remove('hidden');
+    badge.textContent = `${currentUser.role.toUpperCase()} • ${currentUser.name}`;
+    buildDrawerMenu();
+
+    if (currentUser.role === 'admin') {
+      adminEl.classList.remove('hidden');
+      renderAdmin();
+    } else if (currentUser.role === 'boss') {
+      bossEl.classList.remove('hidden');
+      renderBoss();
+    } else if (currentUser.role === 'girl') {
+      girlEl.classList.remove('hidden');
+      renderGirl();
+    }
+  }
+
+  // Init
+  renderAll();
+  if (getServerConfig().url) {
+    pullFromServer();
+    startSyncLoop();
+  }
+</script>
+</body>
+</html>
